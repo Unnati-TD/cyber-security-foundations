@@ -13,7 +13,7 @@ brief() {
 Scenario:
   You share a classroom Linux machine with another user named Alex.
   Your private file 'secret.txt' is currently world-readable (644),
-  so ANY user logged in can peek at it!
+  so ANY user logged in can peek at it! (Simulated shared folder.)
 
 Workspace: $WS
 
@@ -85,7 +85,7 @@ verify() {
 
   printf "\n  Checking Lab 01...\n"
   if [[ "$mode" == "600" ]]; then
-    ok "secret.txt permissions are 600 (-rw-------): Owner R+W only, Group & Others blocked!"
+    ok "secret.txt is 600 (-rw-------): Owner R+W only; others blocked."
   else
     fail "secret.txt permissions are currently '$mode' (expected '600')."
     printf "     Try: chmod 600 %s/secret.txt\n" "$WS"

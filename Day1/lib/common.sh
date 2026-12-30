@@ -136,7 +136,7 @@ lab_title() {
     6|lab06) printf "Guess the Malware (Malware Awareness)" ;;
     7|lab07) printf "Can You Spot the Fake Email? (Phishing)" ;;
     8|lab08) printf "Recover Your Locked Files (Ransomware Recovery)" ;;
-    boss)    printf "Junior Security Analyst — Final Boss CTF" ;;
+    boss)    printf "Junior Security Analyst - Final Boss CTF" ;;
   esac
 }
 

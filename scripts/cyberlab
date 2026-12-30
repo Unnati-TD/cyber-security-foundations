@@ -165,14 +165,14 @@ cmd_check() {
   fi
 
   if command -v nc >/dev/null 2>&1; then
-    ok "nc installed (optional — enables live local socket test in Lab 03)"
+    ok "nc installed (optional: live socket test in Lab 03)"
   else
-    warn "nc not installed (optional — Lab 03 works cleanly without it)"
+    printf "  %s[INFO]%s nc not installed (optional; Lab 03 works cleanly without it)\n" "$C_DIM" "$C_RESET"
   fi
   if command -v nginx >/dev/null 2>&1; then
-    ok "nginx installed (optional — bonus real systemctl notes in Lab 03)"
+    ok "nginx installed (optional: bonus systemctl notes in Lab 03)"
   else
-    warn "nginx not installed (optional — Lab 03 uses safe unprivileged sandbox)"
+    printf "  %s[INFO]%s nginx not installed (optional; Lab 03 uses safe sandbox)\n" "$C_DIM" "$C_RESET"
   fi
 
   printf "\n"
@@ -249,22 +249,25 @@ cmd_status() {
     "$C_BOLD" "$C_RESET" "$C_YELLOW$C_BOLD" "$xp" "$C_RESET" \
     "$C_BOLD" "$C_RESET" "$badge_count"
 
-  printf "  %-6s %-8s %-48s %s\n" "LAB" "STATUS" "TITLE" "XP"
-  printf "  %-6s %-8s %-48s %s\n" "------" "--------" "------------------------------------------------" "------"
-  local n key mark
+  printf "  %-6s %-8s %-51s %s\n" "LAB" "STATUS" "TITLE" "XP"
+  printf "  %-6s %-8s %-51s %s\n" "------" "--------" "---------------------------------------------------" "------"
+  local n key mark next_cmd=""
   for n in 1 2 3 4 5 6 7 8 boss; do
     key="$(lab_key_from_num "$n")"
     if is_lab_solved "$key"; then
       mark="${C_GREEN}[DONE]${C_RESET}  "
     else
       mark="${C_DIM}[OPEN]${C_RESET}  "
+      if [[ -z "$next_cmd" ]]; then
+        if [[ "$n" == "boss" ]]; then next_cmd="cyberlab boss"; else next_cmd="cyberlab start $n"; fi
+      fi
     fi
     if [[ "$n" == "boss" ]]; then
-      local best="—"
+      local best="-"
       [[ -s "$BOSS_BEST_FILE" ]] && best="$(head -n 1 "$BOSS_BEST_FILE")/100"
-      printf "  %-6s %s %-48s %s\n" "BOSS" "$mark" "$(lab_title boss)" "$best"
+      printf "  %-6s %s %-51s %s\n" "BOSS" "$mark" "$(lab_title boss)" "$best"
     else
-      printf "  %-6s %s %-48s %s\n" "0$n" "$mark" "$(lab_title "$n")" "100 XP"
+      printf "  %-6s %s %-51s %s\n" "0$n" "$mark" "$(lab_title "$n")" "100 XP"
     fi
   done
 
@@ -278,7 +281,11 @@ cmd_status() {
     tail -n 10 "$HISTORY_FILE" | awk -F'\t' '{printf "    %s  %s\n", $1, $2}'
   fi
 
-  printf "\n  %sStart any challenge:%s  cyberlab start 1   (or: cyberlab boss)\n" "$C_CYAN" "$C_RESET"
+  if [[ -n "$next_cmd" ]]; then
+    printf "\n  %sNext recommended:%s     %s\n" "$C_CYAN" "$C_RESET" "$next_cmd"
+  else
+    printf "\n  %sAll labs & Boss complete!%s  Export anytime: cyberlab export csv\n" "$C_GREEN$C_BOLD" "$C_RESET"
+  fi
   printf "  %sAll commands:%s         cyberlab help\n\n" "$C_DIM" "$C_RESET"
 }
 
@@ -467,7 +474,8 @@ cmd_install_tool() {
           sudo chmod 0644 "$SYSTEM_CONF"
         fi
       fi
-      ok "Installed! Run 'cyberlab' from any directory (just like 'ls')."
+      ok "Installed! Run 'cyberlab' from anywhere (just like 'ls')."
+      printf "  Next: cyberlab check && cyberlab start 1\n"
       return 0
     else
       warn "No root/sudo for $BIN_DIR — falling back to $HOME/.local/bin/cyberlab"

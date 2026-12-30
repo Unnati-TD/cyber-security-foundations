@@ -15,7 +15,7 @@ CLI="$REPO_ROOT/scripts/cyberlab"
 PASS=0
 assert_ok() {
   local label="$1"; shift
-  if "$@"; then
+  if "$@" >/dev/null 2>&1; then
     printf "  [PASS] %s\n" "$label"
     PASS=$((PASS + 1))
   else
@@ -46,9 +46,9 @@ assert_ok "bash -n all scripts" bash -n "$REPO_ROOT/install.sh" "$CLI" "$REPO_RO
 
 # 2. Global install simulation into temp bin dir
 mkdir -p "$TMP_ROOT/bin" "$TMP_ROOT/cfg"
-assert_ok "install.sh works into custom --bin-dir" env XDG_CONFIG_HOME="$TMP_ROOT/cfg" bash "$REPO_ROOT/install.sh" --bin-dir "$TMP_ROOT/bin" >/dev/null
+assert_ok "install.sh works into custom --bin-dir" env XDG_CONFIG_HOME="$TMP_ROOT/cfg" bash "$REPO_ROOT/install.sh" --bin-dir "$TMP_ROOT/bin"
 BIN="$TMP_ROOT/bin/cyberlab"
-assert_ok "cyberlab check passes from /tmp" bash -c "cd /tmp && XDG_CONFIG_HOME='$TMP_ROOT/cfg' '$BIN' check >/dev/null"
+assert_ok "cyberlab check passes from /tmp" bash -c "cd /tmp && XDG_CONFIG_HOME='$TMP_ROOT/cfg' '$BIN' check"
 
 # 3. Wrong flag rejected
 assert_fail "rejects invalid flag" "$CLI" submit "FLAG{not-a-real-flag}"
@@ -58,7 +58,7 @@ assert_fail "rejects invalid flag" "$CLI" submit "FLAG{not-a-real-flag}"
 assert_fail "Lab 01 fails initially" "$CLI" verify 1
 chmod 600 "$CYBERLAB_WORKSPACE/lab-01/secret.txt"
 F1="$("$CLI" verify 1 | extract_flag)"
-assert_ok "Lab 01 emits valid flag & awards 100 XP" "$CLI" submit "$F1" >/dev/null
+assert_ok "Lab 01 emits valid flag & awards 100 XP" "$CLI" submit "$F1"
 # Duplicate XP prevention
 "$CLI" submit "$F1" >/dev/null
 XP_AFTER_DUP="$(awk -F'\t' '{s+=$2} END {print s+0}' "$CYBERLAB_STATE_DIR/progress.tsv")"
@@ -69,49 +69,49 @@ assert_ok "Lab 01 duplicate submit keeps XP=100" test "$XP_AFTER_DUP" -eq 100
 assert_fail "Lab 02 fails while tampered" "$CLI" verify 2
 printf "Account Balance: Rs. 5000\n" > "$CYBERLAB_WORKSPACE/lab-02/balance.txt"
 F2="$("$CLI" verify 2 | extract_flag)"
-assert_ok "Lab 02 solved & submitted" "$CLI" submit "$F2" >/dev/null
+assert_ok "Lab 02 solved & submitted" "$CLI" submit "$F2"
 
 # 6. Lab 03
 "$CLI" start 3 >/dev/null
 assert_fail "Lab 03 fails while stopped" "$CLI" verify 3
 (cd "$CYBERLAB_WORKSPACE/lab-03" && ./service.sh start >/dev/null && ./service.sh enable >/dev/null && ./service.sh restart >/dev/null && ./service.sh check >/dev/null)
 F3="$("$CLI" verify 3 | extract_flag)"
-assert_ok "Lab 03 solved & submitted" "$CLI" submit "$F3" >/dev/null
+assert_ok "Lab 03 solved & submitted" "$CLI" submit "$F3"
 
 # 7. Lab 04
 "$CLI" start 4 >/dev/null
 assert_fail "Lab 04 fails before answering" "$CLI" verify 4
 printf "R-STICKY R-LOCKPC R-PAPERS R-USB R-LAPTOP R-SERVER\nV\nT\nR\n" | "$CLI" answer 4 >/dev/null
 F4="$("$CLI" verify 4 | extract_flag)"
-assert_ok "Lab 04 solved (6/8 + TVR)" "$CLI" submit "$F4" >/dev/null
+assert_ok "Lab 04 solved (6/8 + TVR)" "$CLI" submit "$F4"
 
 # 8. Lab 05
 "$CLI" start 5 >/dev/null
 assert_fail "Lab 05 fails before answering" "$CLI" verify 5
 printf "PASS BACK AVIR LOCK PRNT\n25 15 12 9 4\nA B A B A\n" | "$CLI" answer 5 >/dev/null
 F5="$("$CLI" verify 5 | extract_flag)"
-assert_ok "Lab 05 solved (order+scores+controls)" "$CLI" submit "$F5" >/dev/null
+assert_ok "Lab 05 solved (order+scores+controls)" "$CLI" submit "$F5"
 
 # 9. Lab 06
 "$CLI" start 6 >/dev/null
 assert_fail "Lab 06 fails before answering" "$CLI" verify 6
 printf "Ransomware\nTrojan\nAdware\nVirus\nKeylogger\nWorm\nSpyware\n" | "$CLI" answer 6 >/dev/null
 F6="$("$CLI" verify 6 | extract_flag)"
-assert_ok "Lab 06 solved (7/7 malware)" "$CLI" submit "$F6" >/dev/null
+assert_ok "Lab 06 solved (7/7 malware)" "$CLI" submit "$F6"
 
 # 10. Lab 07
 "$CLI" start 7 >/dev/null
 assert_fail "Lab 07 fails before answering" "$CLI" verify 7
 printf "P\nL\nP\nP\nL\nurgency domain spf\n" | "$CLI" answer 7 >/dev/null
 F7="$("$CLI" verify 7 | extract_flag)"
-assert_ok "Lab 07 solved (phishing + red flags)" "$CLI" submit "$F7" >/dev/null
+assert_ok "Lab 07 solved (phishing + red flags)" "$CLI" submit "$F7"
 
 # 11. Lab 08
 "$CLI" start 8 >/dev/null
 assert_fail "Lab 08 fails before containment" "$CLI" verify 8
 (cd "$CYBERLAB_WORKSPACE/lab-08" && ./incident.sh disconnect >/dev/null && ./incident.sh report >/dev/null && cp CleanBackup/resume.pdf CleanBackup/photo.jpg CleanBackup/project.txt CleanBackup/marksheet.pdf Recovered/)
 F8="$("$CLI" verify 8 | extract_flag)"
-assert_ok "Lab 08 solved (containment + SHA-256 restore)" "$CLI" submit "$F8" >/dev/null
+assert_ok "Lab 08 solved (containment + SHA-256 restore)" "$CLI" submit "$F8"
 
 # Confirm 800 XP
 XP_TOTAL="$(awk -F'\t' '{s+=$2} END {print s+0}' "$CYBERLAB_STATE_DIR/progress.tsv")"
@@ -125,7 +125,7 @@ TAMPERED="$(awk -F= '$1=="TAMPERED"{print $2}' "$CYBERLAB_WORKSPACE/boss/.boss.m
 INT_ANS="C"; [[ "$TAMPERED" == "1" ]] && INT_ANS="T"
 printf "%s\nP\nurgency\ntrojan\nworm\n15\nhigh\n" "$INT_ANS" | "$CLI" answer boss >/dev/null
 FB="$("$CLI" verify boss </dev/null | extract_flag)"
-assert_ok "Boss CTF solved (100/100) & submitted" "$CLI" submit "$FB" >/dev/null
+assert_ok "Boss CTF solved (100/100) & submitted" "$CLI" submit "$FB"
 
 BADGES="$(wc -l < "$CYBERLAB_STATE_DIR/badges.tsv" | tr -d ' ')"
 assert_ok "All 10 achievement badges unlocked" test "$BADGES" -eq 10
