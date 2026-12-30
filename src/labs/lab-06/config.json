@@ -1,0 +1,103 @@
+{
+  "id": "lab-06",
+  "number": "06",
+  "title": "Guess the Malware",
+  "shortTitle": "Malware Card Match",
+  "topic": "Malware Awareness",
+  "description": "Flip clue cards and match seven harmless fictional incidents to the exact malware category — Virus, Worm, Trojan, Ransomware, Spyware, Adware, or Keylogger.",
+  "difficulty": "Easy",
+  "estimatedMinutes": 5,
+  "xpReward": 100,
+  "hasTerminal": false,
+  "iconName": "bug",
+  "accentColor": "rose",
+  "learningObjectives": [
+    "Tell apart 7 common types of malware by how they behave.",
+    "Learn a simple, practical way to prevent each type.",
+    "Stay calm and spot warning signs early without touching real malware."
+  ],
+  "prerequisites": [],
+  "scenario": "Seven classmates described weird behaviour on their laptops! Match each harmless fictional incident report to the exact malware category that explains it best. Drag a category onto a card — or simply click-to-match!",
+  "whatHappened": "Different malware acts in very different ways: Viruses ride inside files when opened, Worms self-spread across networks, Trojans disguise themselves as useful apps, Ransomware locks files for money, Spyware secretly watches activity, Adware blasts pop-up ads, and Keyloggers record every keystroke you type.",
+  "realWorldApplication": "Knowing *what kind* of malware you are dealing with tells you how fast it spreads (Worms need immediate network isolation!) and how to respond (Ransomware needs clean backups, Keyloggers need password resets from a clean device).",
+  "keyTakeaways": [
+    "Viruses need a host file and user action; Worms spread on their own across networks.",
+    "Trojans pretend to be harmless/helpful software.",
+    "Never pay ransom — rely on updates, trusted downloads, and offline backups."
+  ],
+  "initialState": {
+    "categories": ["Virus", "Worm", "Trojan", "Ransomware", "Spyware", "Adware", "Keylogger"]
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Read or flip all 7 incident cards",
+      "instruction": "Read each incident card carefully. Click 'Flip for Clue' on any card if you want a quick hint about its signature behaviour.",
+      "why": "Every malware family leaves distinct clues in how it spreads or behaves.",
+      "hint": "Look for keywords: 'attaches to file', 'spreads by itself', 'disguised as game', 'locks files', 'watches silently', 'pop-up ads', 'records typing'.",
+      "explain": "Focusing on behaviour makes malware classification simple — no coding knowledge needed."
+    },
+    {
+      "id": "step-2",
+      "title": "Match all 7 malware categories",
+      "instruction": "Assign a malware category to every card (click a category chip then click a card, OR drag a category chip onto a card). Retry any wrong matches until all 7 are green!",
+      "why": "Correctly naming a threat helps you pick the right protection and response step.",
+      "hint": "You have unlimited retries and never lose XP. Read the instant explanation whenever you try a match!",
+      "explain": "Once all 7 turn emerald green, you'll unlock the quick knowledge check."
+    }
+  ],
+  "hints": [
+    { "id": "h1", "stepId": "step-1", "level": 1, "text": "Use 'Flip for Clue' on any tricky card to highlight its core distinguishing behaviour." },
+    { "id": "h2", "stepId": "step-2", "level": 2, "text": "Think: Trojan = fake gift horse, Worm = self-spreading through Wi-Fi/network, Keylogger = records every keypress." }
+  ],
+  "validationRules": [
+    { "ruleId": "all-seven", "description": "Correctly matched all 7 malware incident cards." }
+  ],
+  "successConditions": [
+    "All 7 incidents matched to the exact right malware category (retries allowed)."
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "How is a Worm different from a Virus?",
+      "options": [
+        { "id": "a", "label": "A Worm spreads across networks automatically without attaching to a host file" },
+        { "id": "b", "label": "A Virus only affects smartphones" },
+        { "id": "c", "label": "A Worm only displays shopping advertisements" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Worms self-replicate across networks automatically, whereas Viruses attach to host files and wait to be opened."
+    },
+    {
+      "id": "q2",
+      "question": "A student downloads a 'free exam calculator' that secretly installs a backdoor. What is that?",
+      "options": [
+        { "id": "a", "label": "Adware" },
+        { "id": "b", "label": "Trojan" },
+        { "id": "c", "label": "Ransomware" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A Trojan disguises itself as useful or harmless software to trick you into running it."
+    },
+    {
+      "id": "q3",
+      "question": "Which malware specifically captures every key you press on your keyboard to steal passwords?",
+      "options": [
+        { "id": "a", "label": "Keylogger" },
+        { "id": "b", "label": "Adware" },
+        { "id": "c", "label": "Worm" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Keyloggers record keystrokes silently — using MFA helps protect accounts even if a password leaks."
+    }
+  ],
+  "explanations": {
+    "Virus": "Attaches to a clean file and spreads when someone opens or shares that file.",
+    "Worm": "Spreads automatically from computer to computer across a network without needing a click.",
+    "Trojan": "Disguises itself as a legitimate app, game, or helper tool.",
+    "Ransomware": "Locks/encrypts files and demands payment to unlock them.",
+    "Spyware": "Silently monitors activity, browsing, or files and sends data out.",
+    "Adware": "Floods your screen with unwanted pop-up ads and browser redirects.",
+    "Keylogger": "Records every keypress to steal passwords, chats, and card numbers."
+  }
+}

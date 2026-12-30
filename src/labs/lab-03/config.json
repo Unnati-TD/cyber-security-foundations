@@ -1,0 +1,145 @@
+{
+  "id": "lab-03",
+  "number": "03",
+  "title": "Why Is My Website Down?",
+  "shortTitle": "Service Availability",
+  "topic": "Availability",
+  "description": "Diagnose a down company website, restart the stopped Nginx web server, enable start-at-boot, and prove it survives a reboot.",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 100,
+  "hasTerminal": true,
+  "iconName": "server",
+  "accentColor": "sky",
+  "learningObjectives": [
+    "Understand Availability — keeping systems working when people need them.",
+    "Trace a web request from Browser → Server → Nginx service.",
+    "Start a stopped service and verify HTTP 200 OK.",
+    "Enable automatic startup so the website survives a server reboot."
+  ],
+  "prerequisites": [],
+  "scenario": "Students are complaining that the BrightDesk portal won't load! The physical server is powered ON, so why is everyone seeing 'Connection Refused'? Time to check the web server service.",
+  "whatHappened": "The server hardware was running fine, but the Nginx web server service was stopped — so nothing answered requests on port 80. Starting Nginx restored HTTP 200, and enabling Auto-Start guaranteed the site comes back automatically after future restarts.",
+  "realWorldApplication": "Hospitals, banks, and schools lose trust and money when services go down — even with zero hackers involved! Monitoring, auto-start policies, and redundancy protect Availability.",
+  "keyTakeaways": [
+    "Availability means authorized users can reach a service reliably when needed.",
+    "A running server doesn't guarantee every app/service inside it is running.",
+    "Auto-start (systemctl enable) prevents surprise outages after power cuts or updates."
+  ],
+  "initialState": {
+    "serverRunning": true,
+    "nginxStatus": "stopped",
+    "autoStartEnabled": false
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Open the website & observe failure",
+      "instruction": "Click the 'Refresh Website' button in the simulated browser to see what visitors currently experience.",
+      "why": "Always confirm the symptom first before making changes.",
+      "hint": "Look at the browser address bar showing http://company.local and press Refresh.",
+      "explain": "The request leaves the browser, reaches the server, and bounces back with 'Connection Refused' because Nginx is stopped.",
+      "showMeHowText": "Click 'Refresh Website' in the simulated browser.",
+      "commandExample": {
+        "command": "curl localhost",
+        "description": "Test if the web server responds"
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Start the stopped Nginx service",
+      "instruction": "Look at the Server Control Panel, spot that Nginx is Stopped, and click 'Start Nginx'. Then refresh the website to confirm HTTP 200 OK!",
+      "why": "Nginx is the program that hands web pages to visitors. Once running, the website returns immediately.",
+      "hint": "Click the green 'Start Nginx' button, then press 'Refresh Website' in the browser preview.",
+      "explain": "HTTP 200 OK means 'everything worked — here is your web page!'",
+      "showMeHowText": "Click 'Start Nginx' → click 'Refresh Website' to watch the green packet succeed.",
+      "commandExample": {
+        "command": "sudo systemctl start nginx",
+        "description": "Start the Nginx web server"
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Enable automatic startup",
+      "instruction": "Turn ON the 'Auto-start on Reboot' toggle for Nginx so it won't stay dead after the next restart.",
+      "why": "Starting a service manually fixes today; enabling auto-start prevents tomorrow's outage.",
+      "hint": "Toggle 'Auto-start at boot' to ON inside the Nginx card.",
+      "explain": "This tells the operating system: 'Whenever this server turns on, start Nginx automatically.'",
+      "showMeHowText": "Toggle 'Enable Auto-start on Boot' to ON.",
+      "commandExample": {
+        "command": "sudo systemctl enable nginx",
+        "description": "Keep Nginx starting after every reboot"
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Simulate a server restart & verify",
+      "instruction": "Click 'Simulate Server Restart' and then click 'Refresh Website' to prove the site came right back up on its own!",
+      "why": "Testing resilience ensures your fix survives real-world events like power flickers or updates.",
+      "hint": "Press 'Simulate Server Restart', wait a moment, then press 'Refresh Website'.",
+      "explain": "Because auto-start was enabled, Nginx booted right back up and answered HTTP 200 automatically!",
+      "showMeHowText": "Click 'Simulate Server Restart' → click 'Refresh Website' → Check My Work."
+    }
+  ],
+  "hints": [
+    { "id": "h1", "stepId": "step-1", "level": 1, "text": "Click 'Refresh Website' to confirm the connection failure." },
+    { "id": "h2", "stepId": "step-2", "level": 1, "text": "Click 'Start Nginx', then click 'Refresh Website' to see HTTP 200." },
+    { "id": "h3", "stepId": "step-3", "level": 2, "text": "Switch ON 'Auto-start at boot' (or run 'sudo systemctl enable nginx')." },
+    { "id": "h4", "stepId": "step-4", "level": 2, "text": "Click 'Simulate Server Restart' and refresh once more to verify HTTP 200." }
+  ],
+  "validationRules": [
+    { "ruleId": "nginx-running", "description": "Nginx service is currently running." },
+    { "ruleId": "http-200", "description": "Website returned HTTP 200 OK." },
+    { "ruleId": "autostart-on", "description": "Automatic startup on boot is enabled." },
+    { "ruleId": "restart-tested", "description": "Simulated a server restart and verified availability afterward." }
+  ],
+  "successConditions": [
+    "Website is online with HTTP 200, Nginx is running, auto-start is enabled, and reboot recovery was verified."
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Which pillar of the CIA triad is hurt when a legitimate website cannot be reached?",
+      "options": [
+        { "id": "a", "label": "Confidentiality" },
+        { "id": "b", "label": "Integrity" },
+        { "id": "c", "label": "Availability" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Availability means systems and websites stay accessible whenever legitimate users need them."
+    },
+    {
+      "id": "q2",
+      "question": "Why does enabling auto-start matter if Nginx is already running right now?",
+      "options": [
+        { "id": "a", "label": "So Nginx starts again automatically after the server reboots or loses power" },
+        { "id": "b", "label": "So passwords become encrypted" },
+        { "id": "c", "label": "It makes the internet twice as fast" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Without auto-start, a routine reboot leaves the web server stopped and takes your site offline."
+    },
+    {
+      "id": "q3",
+      "question": "Which HTTP status code means the web server responded successfully with the page?",
+      "options": [
+        { "id": "a", "label": "404 Not Found" },
+        { "id": "b", "label": "200 OK" },
+        { "id": "c", "label": "Connection Refused" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "HTTP 200 OK is the standard success response from a healthy web server."
+    }
+  ],
+  "explanations": {
+    "nginx": "A popular web server program that receives visitor requests and sends back web pages.",
+    "http200": "Standard web code meaning 'OK — your page loaded successfully.'",
+    "autostart": "A setting instructing the server to automatically turn a service back on after every restart."
+  },
+  "suggestedCommands": [
+    { "command": "curl localhost", "description": "Check HTTP response", "explanation": "Requests the local page and reports either Connection refused or HTTP/1.1 200 OK." },
+    { "command": "systemctl status nginx", "description": "Inspect Nginx state", "explanation": "Shows if nginx is active (running) and enabled at boot." },
+    { "command": "sudo systemctl start nginx", "description": "Start Nginx", "explanation": "Launches the web server immediately." },
+    { "command": "sudo systemctl enable nginx", "description": "Enable boot startup", "explanation": "Automatically starts Nginx whenever the machine restarts." }
+  ]
+}

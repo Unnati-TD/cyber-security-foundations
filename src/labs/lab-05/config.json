@@ -1,0 +1,112 @@
+{
+  "id": "lab-05",
+  "number": "05",
+  "title": "Which Risk Should We Fix First?",
+  "shortTitle": "Risk Assessment Matrix",
+  "topic": "Risk Assessment",
+  "description": "Use Likelihood × Impact sliders on a live 5×5 risk matrix, prioritize five real issues, and pick the smartest fix for each.",
+  "difficulty": "Easy",
+  "estimatedMinutes": 5,
+  "xpReward": 100,
+  "hasTerminal": false,
+  "iconName": "bar-chart",
+  "accentColor": "indigo",
+  "learningObjectives": [
+    "Calculate Risk Score = Likelihood × Impact on a 5×5 scale.",
+    "Classify scores into Low (1–4), Medium (5–9), High (10–16), and Critical (17–25).",
+    "Prioritize limited time and budget on the highest-risk issues first.",
+    "Match realistic preventive measures to each risk."
+  ],
+  "prerequisites": [],
+  "scenario": "Your team has limited time this week and five IT/security problems landed on your desk. You can't fix everything in one afternoon — score each issue carefully and put them in order from most urgent to least urgent!",
+  "whatHappened": "By multiplying Likelihood (1–5) × Impact (1–5), you turned vague worries into clear numbers. Publicly exposed customer passwords scored 25 (Critical!) while a nonessential printer failure scored 4 (Low) — making it crystal clear what to fix right now.",
+  "realWorldApplication": "Every security team, hospital, and bank uses risk matrices to decide which fixes happen today, which happen this month, and which can wait.",
+  "keyTakeaways": [
+    "Risk Score = Likelihood × Impact (scores range from 1 to 25).",
+    "Tiers: 1–4 Low, 5–9 Medium, 10–16 High, 17–25 Critical.",
+    "Fix Critical and High risks first, then Medium, then Low."
+  ],
+  "initialState": {
+    "tiers": "1-4 Low, 5-9 Medium, 10-16 High, 17-25 Critical"
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Score all 5 scenarios",
+      "instruction": "Read each scenario's context and move the Likelihood and Impact sliders to match the evidence. Watch the 5×5 Risk Matrix highlight live!",
+      "why": "Consistent scoring lets a team compare wildly different problems fairly.",
+      "hint": "Each scenario card includes clear clues explaining its exact suggested Likelihood (1–5) and Impact (1–5) numbers.",
+      "explain": "Multiplying Likelihood × Impact gives a fair score between 1 and 25.",
+      "showMeHowText": "Slide Likelihood to 5 and Impact to 5 on 'Publicly exposed customer passwords' to see Critical (25)."
+    },
+    {
+      "id": "step-2",
+      "title": "Choose the best preventive action",
+      "instruction": "For every scenario, pick the most effective preventive control from the dropdown/button choices.",
+      "why": "Identifying a risk only helps once you pair it with a practical fix.",
+      "hint": "Choose the action that directly solves the root cause (e.g., removing exposed passwords and rotating them).",
+      "explain": "A good control lowers Likelihood, reduces Impact, or both."
+    },
+    {
+      "id": "step-3",
+      "title": "Prioritize highest to lowest",
+      "instruction": "Drag the scenario cards (or use the Up / Down buttons) so the highest risk score sits at #1 and the lowest sits at #5.",
+      "why": "Teams should fix Critical problems before spending hours on a broken lobby printer.",
+      "hint": "Highest score (25) belongs at #1. Lowest score (4) belongs at #5. Equal scores can be in either order.",
+      "explain": "Clear ranking saves time, budget, and customer trust."
+    }
+  ],
+  "hints": [
+    { "id": "h1", "stepId": "step-1", "level": 1, "text": "Read the 'Evidence' line inside each card — it tells you how often it could happen (Likelihood) and how badly it hurts (Impact)." },
+    { "id": "h2", "stepId": "step-2", "level": 2, "text": "Avoid overly weak fixes like 'ignore it' or unrelated fixes like 'buy a bigger monitor'." },
+    { "id": "h3", "stepId": "step-3", "level": 2, "text": "Expected scores from highest to lowest: 25 → 15 → 12 → 9 → 4." }
+  ],
+  "validationRules": [
+    { "ruleId": "scores-match", "description": "Set accurate Likelihood and Impact scores for all 5 scenarios." },
+    { "ruleId": "order-correct", "description": "Ranked scenarios from highest risk score to lowest (ties allowed)." },
+    { "ruleId": "controls-correct", "description": "Selected the right preventive action for all 5 scenarios." }
+  ],
+  "successConditions": [
+    "All 5 calculations, priority ordering, and recommended actions validated."
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "A risk has Likelihood 3 and Impact 5. What is its Risk Score and category?",
+      "options": [
+        { "id": "a", "label": "Score 8 — Medium" },
+        { "id": "b", "label": "Score 15 — High" },
+        { "id": "c", "label": "Score 15 — Critical" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "3 × 5 = 15, which falls in the High tier (10–16)."
+    },
+    {
+      "id": "q2",
+      "question": "Which issue should a small IT team ALWAYS investigate first?",
+      "options": [
+        { "id": "a", "label": "Nonessential lobby printer out of toner (Score 4 — Low)" },
+        { "id": "b", "label": "Publicly exposed customer passwords (Score 25 — Critical)" },
+        { "id": "c", "label": "Minor font alignment issue on footer (Score 2 — Low)" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Critical risks with severe real-world impact must be handled before Low risks."
+    },
+    {
+      "id": "q3",
+      "question": "If two issues both score 12, how should priority ranking treat them?",
+      "options": [
+        { "id": "a", "label": "Either order is acceptable as equal priority" },
+        { "id": "b", "label": "One of them must be deleted" },
+        { "id": "c", "label": "Both drop to score 0" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Equal scores represent tied priority until extra business context breaks the tie."
+    }
+  ],
+  "explanations": {
+    "likelihood": "How probable it is that the issue happens soon (1 = Very Rare, 5 = Almost Certain).",
+    "impact": "How much damage it causes if it happens (1 = Tiny, 5 = Severe / Catastrophic).",
+    "matrix": "A color-coded 5×5 grid showing Low (1–4), Medium (5–9), High (10–16), and Critical (17–25)."
+  }
+}

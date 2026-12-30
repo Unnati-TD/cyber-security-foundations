@@ -1,0 +1,183 @@
+{
+  "id": "lab-01",
+  "number": "01",
+  "title": "Who Can Read My Secret?",
+  "shortTitle": "File Confidentiality",
+  "topic": "Confidentiality",
+  "description": "See how loose file permissions let another user peek at your private document, then lock it down so only you can open it.",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 100,
+  "hasTerminal": true,
+  "iconName": "lock",
+  "accentColor": "blue",
+  "learningObjectives": [
+    "Understand what Confidentiality means in cybersecurity.",
+    "Identify who can read, write, or execute a file using Owner, Group, and Others.",
+    "Restrict a private file so only its authorized owner can access it.",
+    "Optionally practice the same fix using ls -l, cat, and chmod 600."
+  ],
+  "prerequisites": [],
+  "scenario": "You share a classroom computer with another student named Alex. Your private file secret.txt is sitting inside your folder — and right now, anyone logged into the computer can open and read it!",
+  "whatHappened": "By default, secret.txt allowed Group and Others to read it (-rw-r--r-- / 644). That meant Alex could open your private notes without your permission. Changing permissions to Owner Read+Write only (-rw------- / 600) stopped unauthorized access while keeping you in full control.",
+  "realWorldApplication": "On real laptops, cloud drives, and company servers, wrong permissions expose passwords, payroll sheets, and private records. Always follow Least Privilege: give each person only the access they truly need.",
+  "keyTakeaways": [
+    "Confidentiality keeps private information visible only to authorized people.",
+    "File permissions are split into Owner (you), Group (your team), and Others (everyone else).",
+    "chmod 600 means Owner can Read (4) + Write (2), and nobody else gets access (0, 0)."
+  ],
+  "initialState": {
+    "activeUser": "student"
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Read secret.txt as Student",
+      "instruction": "Make sure you are signed in as Student, then click secret.txt to open and read your private note.",
+      "why": "First verify that you — the file owner — can read your own file normally.",
+      "hint": "Look at the top account switcher (should show Student) and click the secret.txt file icon.",
+      "explain": "Opening the file as the owner proves it exists and contains sensitive information worth protecting.",
+      "showMeHowText": "Click the blue 'secret.txt' card inside the file manager window.",
+      "commandExample": {
+        "command": "cat secret.txt",
+        "description": "Read secret.txt as your current account"
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Switch to Alex & try peeking",
+      "instruction": "Switch the active account to Alex, then click secret.txt to see whether Alex can read your private file.",
+      "why": "Testing from another user's point of view reveals security gaps immediately.",
+      "hint": "Click the 'Alex' button in the account bar, then click 'secret.txt'.",
+      "explain": "Because the permission mode is currently 644 (-rw-r--r--), Others have Read permission — so Alex can read everything!",
+      "showMeHowText": "Toggle Account → Alex, then click secret.txt to observe the leak.",
+      "commandExample": {
+        "command": "su alex",
+        "description": "Switch to the fictional Alex account"
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Lock down permissions as Student",
+      "instruction": "Switch back to Student. Open Properties on secret.txt (right-click or click the Properties button), go to Permissions, and turn off ALL checkboxes for Group and Others (keeping Owner Read and Write ON).",
+      "why": "Only the owner should control and read confidential files.",
+      "hint": "Owner should have Read + Write checked (6). Group and Others should have zero boxes checked (0 and 0). That equals mode 600.",
+      "explain": "Removing Read/Write/Execute for Group and Others prevents roommates, coworkers, or guests on the same machine from opening the file.",
+      "showMeHowText": "Switch to Student → click Properties (gear icon) next to secret.txt → uncheck Group Read and Others Read → Save.",
+      "commandExample": {
+        "command": "chmod 600 secret.txt",
+        "description": "Give only the owner Read (4) + Write (2) access"
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Test Alex again & verify",
+      "instruction": "Switch back to Alex and click secret.txt one more time. Confirm you see 'Access Denied'!",
+      "why": "Always re-test after applying a security fix to prove it actually worked.",
+      "hint": "Switch Account → Alex, then click secret.txt. You should see a red Access Denied message.",
+      "explain": "Access Denied means the permission boundary is enforced. You kept your own access while protecting confidentiality.",
+      "showMeHowText": "Switch to Alex → click secret.txt → observe Access Denied → click Check My Work.",
+      "commandExample": {
+        "command": "cat secret.txt",
+        "description": "Should print Permission denied as Alex"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "id": "h1",
+      "stepId": "step-1",
+      "level": 1,
+      "text": "Click secret.txt while the account bar says Student."
+    },
+    {
+      "id": "h2",
+      "stepId": "step-2",
+      "level": 1,
+      "text": "Click Alex at the top of the virtual desktop, then open secret.txt."
+    },
+    {
+      "id": "h3",
+      "stepId": "step-3",
+      "level": 2,
+      "text": "Right-click secret.txt (or click its Properties button) and uncheck Read for both Group and Others. Leave Owner Read and Write checked."
+    },
+    {
+      "id": "h4",
+      "stepId": "step-4",
+      "level": 3,
+      "text": "Switch to Alex and try opening secret.txt again. Seeing Access Denied completes the security test!"
+    }
+  ],
+  "validationRules": [
+    { "ruleId": "owner-rw", "description": "Owner (Student) keeps Read and Write access on secret.txt." },
+    { "ruleId": "group-none", "description": "Group has zero permissions on secret.txt." },
+    { "ruleId": "others-none", "description": "Others have zero permissions on secret.txt." },
+    { "ruleId": "alex-tested-before", "description": "Observed Alex reading secret.txt before locking permissions." },
+    { "ruleId": "alex-denied-after", "description": "Confirmed Alex receives Access Denied after locking permissions." }
+  ],
+  "successConditions": [
+    "secret.txt grants Read & Write to Student only (no Group or Others access).",
+    "Student verified Alex could read the file before and was denied after."
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Which pillar of the CIA triad did you protect by hiding secret.txt from Alex?",
+      "options": [
+        { "id": "a", "label": "Confidentiality — keeping secrets private to authorized users" },
+        { "id": "b", "label": "Integrity — spotting accidental typos in a file" },
+        { "id": "c", "label": "Availability — keeping a website turned on" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Confidentiality ensures only authorized people (like the file owner) can view sensitive data."
+    },
+    {
+      "id": "q2",
+      "question": "What does the permission code 600 mean for secret.txt?",
+      "options": [
+        { "id": "a", "label": "Everyone on the computer can read and delete the file" },
+        { "id": "b", "label": "Only the owner can read and write; Group and Others have no access" },
+        { "id": "c", "label": "Nobody, not even the owner, can open the file" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "6 = Read (4) + Write (2) for the Owner. The two zeros mean zero access for Group and Others."
+    },
+    {
+      "id": "q3",
+      "question": "Why did we switch back to Alex after changing the permissions?",
+      "options": [
+        { "id": "a", "label": "To verify that the fix actually blocks unauthorized access" },
+        { "id": "b", "label": "Because Alex must approve every permission change" },
+        { "id": "c", "label": "To permanently delete Alex's account" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Security changes should always be tested from an unauthorized perspective to confirm Access Denied."
+    }
+  ],
+  "explanations": {
+    "owner": "The person who created or owns the file (Student in this lab).",
+    "group": "A team or class sharing group access to specific files.",
+    "others": "Every other user account on the computer who is not the Owner or in the Group.",
+    "read": "Permission to open and view the file's contents (value 4).",
+    "write": "Permission to edit, change, or overwrite the file (value 2).",
+    "execute": "Permission to run the file as a program or enter a folder (value 1)."
+  },
+  "suggestedCommands": [
+    {
+      "command": "ls -l",
+      "description": "Inspect permissions on every file",
+      "explanation": "Shows permission letters like -rw-r--r-- so you can spot who has access."
+    },
+    {
+      "command": "cat secret.txt",
+      "description": "Try reading secret.txt",
+      "explanation": "Prints the text inside secret.txt if the current account has Read permission."
+    },
+    {
+      "command": "chmod 600 secret.txt",
+      "description": "Lock secret.txt to owner only",
+      "explanation": "Sets Owner Read+Write (6), Group none (0), Others none (0)."
+    }
+  ]
+}

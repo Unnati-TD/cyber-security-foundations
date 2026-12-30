@@ -1,0 +1,117 @@
+{
+  "id": "lab-07",
+  "number": "07",
+  "title": "Can You Spot the Fake Email?",
+  "shortTitle": "Phishing Inbox Detective",
+  "topic": "Phishing & Social Engineering",
+  "description": "Investigate five randomized emails inside a realistic inbox client. Expand headers, preview links safely, highlight red flags, and report every phish!",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 10,
+  "xpReward": 100,
+  "hasTerminal": false,
+  "iconName": "mail-warning",
+  "accentColor": "violet",
+  "learningObjectives": [
+    "Inspect sender addresses, reply-to mismatches, and suspicious domains (.example).",
+    "Hover or tap links to preview their real destination before clicking.",
+    "Spot artificial urgency, unrealistic rewards, unexpected attachments, and sensitive info requests.",
+    "Confidently separate legitimate messages from phishing attempts."
+  ],
+  "prerequisites": [],
+  "scenario": "Five emails arrived in your inbox today — three are phishing traps and two are real messages! Open each email, expand Sender Details, hover/tap links (safe offline previews), highlight suspicious text, tag warning signs, and mark each message as Phishing or Legitimate.",
+  "whatHappened": "Attackers rarely hack strong passwords by guessing — they trick people using fear ('account suspended in 2 hours!'), greed ('Rs. 15,000 cashback!'), or fake authority. Looking past the display name to check the real domain, link target, and urgency cues stops phishing cold.",
+  "realWorldApplication": "Phishing causes the majority of account takeovers and ransomware outbreaks worldwide. Whenever an email pressures you, stop, verify through an official app or phone number you already trust, and report it.",
+  "keyTakeaways": [
+    "Display names are easy to fake — always inspect the real email address and domain.",
+    "Hover or tap links to see the true destination BEFORE clicking.",
+    "Real organizations do not ask for passwords or OTPs via urgent email links."
+  ],
+  "initialState": {
+    "drawCount": 5,
+    "phishingCount": 3,
+    "legitimateCount": 2
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Open & inspect all 5 emails",
+      "instruction": "Read each message in Inbox (or Spam/Starred). Expand 'Show sender details', tap or hover any link to preview where it really goes, and inspect attachment names.",
+      "why": "Scammers hide clues inside sender domains and link URLs — not just the pretty logo!",
+      "hint": "Look carefully at domains after the @ symbol and look out for urgent countdown threats.",
+      "explain": "All domains in this lab use reserved .example addresses — every link stays safely inside this simulation."
+    },
+    {
+      "id": "step-2",
+      "title": "Highlight red flags & classify each email",
+      "instruction": "For suspicious emails, click suspicious text chips (or red-flag tags) and click 'Report Phishing'. For genuine emails, click 'Mark as Legitimate'.",
+      "why": "Good security habits protect you AND alert IT so classmates don't get fooled either.",
+      "hint": "Remember: this round always contains 3 phishing emails and 2 legitimate emails.",
+      "explain": "Make a decision on all 5 messages before clicking 'Submit Investigation Report'."
+    },
+    {
+      "id": "step-3",
+      "title": "Review your Investigation Report",
+      "instruction": "Click 'Submit Investigation Report' to grade every decision and learn what you caught (or missed!).",
+      "why": "Reviewing real warning signs sharpens your eye for future messages.",
+      "hint": "Need to pass? Correctly classify at least 4 of 5 emails (and catch at least 2 warning signs) — retry anytime with a fresh mix!",
+      "explain": "You can also click 'Try New Mix' to practice with different emails from the 12-email pool."
+    }
+  ],
+  "hints": [
+    { "id": "h1", "stepId": "step-1", "level": 1, "text": "Click 'Details' next to the sender name to reveal the real Reply-To address and SPF check." },
+    { "id": "h2", "stepId": "step-2", "level": 2, "text": "Watch for lookalike domains (e.g., payease-secure-alert.example vs. official college.example) and impossible deadlines." },
+    { "id": "h3", "stepId": "step-3", "level": 2, "text": "Legitimate emails use matching official domains, calm tone, and never ask for passwords/OTPs via unexpected links." }
+  ],
+  "validationRules": [
+    { "ruleId": "all-classified", "description": "Classified all 5 emails (Phishing or Legitimate)." },
+    { "ruleId": "accuracy", "description": "Achieved strong accuracy (at least 4/5 correct classifications)." },
+    { "ruleId": "flags-identified", "description": "Highlighted or tagged at least 2 genuine warning signs on phishing emails." }
+  ],
+  "successConditions": [
+    "Submitted investigation report with ≥4/5 correct classifications and ≥2 warning signs spotted."
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "An email displays the sender name 'College IT Desk', but the address is helpdesk-verify@free-rewards-login.example. What is the safest move?",
+      "options": [
+        { "id": "a", "label": "Click the link quickly so your account isn't locked" },
+        { "id": "b", "label": "Treat it as suspicious, don't click links, and report or verify via official channels" },
+        { "id": "c", "label": "Reply with your password so IT knows it's really you" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Display names can say anything! Always check the actual email domain and verify independently."
+    },
+    {
+      "id": "q2",
+      "question": "Why do phishing emails often say 'Act within 2 hours or lose access forever!'?",
+      "options": [
+        { "id": "a", "label": "To create panic so you stop thinking carefully and click without checking" },
+        { "id": "b", "label": "Because email servers automatically delete messages after 2 hours" },
+        { "id": "c", "label": "To improve your internet speed" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Artificial urgency is a classic social engineering tactic designed to override careful judgment."
+    },
+    {
+      "id": "q3",
+      "question": "How can you safely inspect where a button or link leads inside an email?",
+      "options": [
+        { "id": "a", "label": "Hover over (or long-press / tap preview on) the link before opening it" },
+        { "id": "b", "label": "Download the attachment first" },
+        { "id": "c", "label": "Enter your OTP to see the next page" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Previewing the real URL exposes misleading link text before you visit a dangerous site."
+    }
+  ],
+  "explanations": {
+    "sender-mismatch": "The friendly sender name doesn't match the real email address or Reply-To header.",
+    "suspicious-domain": "The domain looks misspelled, overly long, or unrelated to the real organization.",
+    "artificial-urgency": "Threats like 'Suspended in 1 hour!' try to panic you into acting without thinking.",
+    "unexpected-attachment": "Surprise invoices, .zip, or macro/executable files you did not expect.",
+    "sensitive-info-request": "Asking for passwords, OTPs, bank PINs, or card numbers through email.",
+    "misleading-link": "Visible link text says one official site, while the real URL goes somewhere else.",
+    "unrealistic-reward": "Too-good-to-be-true cashback, prizes, or instant high-pay job offers."
+  }
+}

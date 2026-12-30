@@ -1,0 +1,145 @@
+{
+  "id": "lab-02",
+  "number": "02",
+  "title": "Has My File Been Changed?",
+  "shortTitle": "File Integrity & Hashing",
+  "topic": "Integrity",
+  "description": "Create a real SHA-256 digital fingerprint for a bank record, catch a sneaky balance edit, and restore the original file.",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 100,
+  "hasTerminal": true,
+  "iconName": "fingerprint",
+  "accentColor": "emerald",
+  "learningObjectives": [
+    "Understand Integrity and how SHA-256 hashing acts like a digital fingerprint.",
+    "Save a trusted baseline checksum before changes happen.",
+    "Spot even a tiny single-digit tamper by comparing checksums.",
+    "Know what a checksum proves — and that it does NOT tell you who changed the file."
+  ],
+  "prerequisites": [],
+  "scenario": "A small club stores its bank balance inside balance.txt: 'Account Balance: Rs. 5000'. Someone might try sneaking in an extra zero to make it Rs. 50000! Let's protect its Integrity using a SHA-256 digital fingerprint.",
+  "whatHappened": "Changing just ONE digit (5000 → 50000) completely transformed the entire 64-character SHA-256 fingerprint — called the Avalanche Effect. Comparing against your saved trusted baseline immediately flagged the file as tampered, even though the filename looked identical.",
+  "realWorldApplication": "Software downloads, bank audit logs, and medical records publish SHA-256 checksums so you can verify a file wasn't corrupted or altered in transit. Remember: a checksum proves *something changed*, not *who* changed it.",
+  "keyTakeaways": [
+    "Integrity means data stays accurate and has not been altered unexpectedly.",
+    "SHA-256 turns any file into a unique 64-character digital fingerprint.",
+    "A trusted checksum detects edits, but you need access logs to learn who made the edit."
+  ],
+  "initialState": {
+    "filename": "balance.txt",
+    "originalContent": "Account Balance: Rs. 5000"
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Save a trusted SHA-256 baseline",
+      "instruction": "Inspect the original balance.txt ('Account Balance: Rs. 5000'), generate its SHA-256 checksum, and click 'Save Trusted Baseline'.",
+      "why": "You can only detect future tampering if you record the authentic fingerprint while the file is still clean.",
+      "hint": "Click the blue 'Save Trusted Baseline' button under the checksum preview.",
+      "explain": "Think of a checksum like a wax seal or thumbprint for your file. Keep the trusted copy stored safely.",
+      "showMeHowText": "Read balance.txt → click 'Save Trusted Baseline'.",
+      "commandExample": {
+        "command": "sha256sum balance.txt",
+        "description": "Compute the SHA-256 fingerprint"
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Modify the balance to Rs. 50000",
+      "instruction": "In the text editor, change Rs. 5000 to Rs. 50000 and click 'Save Changes'.",
+      "why": "Let's safely simulate an unauthorized edit to see how dramatically the digital fingerprint reacts.",
+      "hint": "Add one extra zero so the line reads: Account Balance: Rs. 50000 — then click 'Save Changes'.",
+      "explain": "Even a single extra character completely scrambles a SHA-256 hash — attackers cannot quietly tweak a number without changing the fingerprint.",
+      "showMeHowText": "Edit '5000' → '50000' in the box and click 'Save Changes'."
+    },
+    {
+      "id": "step-3",
+      "title": "Verify integrity & catch the tamper",
+      "instruction": "Click 'Verify Integrity' to compare the current file's hash against your trusted baseline.",
+      "why": "Automatic comparison spots tampering instantly without manually reading thousands of lines.",
+      "hint": "Press the 'Verify Integrity' button and look at the red highlighted mismatch.",
+      "explain": "Red Integrity Failure! Notice how nearly every character in the 64-char hash changed from adding just one zero.",
+      "showMeHowText": "Click 'Verify Integrity' and inspect the highlighted differences.",
+      "commandExample": {
+        "command": "sha256sum -c checksum.txt",
+        "description": "Compare current file against saved baseline"
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Restore original & verify again",
+      "instruction": "Click 'Restore Original File' to put back Rs. 5000, then click 'Verify Integrity' once more to confirm a green match!",
+      "why": "After spotting tampering, restoring from a trusted copy and re-verifying proves the record is clean again.",
+      "hint": "Click 'Restore Original File' first, then click 'Verify Integrity'.",
+      "explain": "Green Verified! Because the text matches byte-for-byte, the exact same 64-character fingerprint comes right back.",
+      "showMeHowText": "Click 'Restore Original File' → click 'Verify Integrity' → Check My Work."
+    }
+  ],
+  "hints": [
+    { "id": "h1", "stepId": "step-1", "level": 1, "text": "Click 'Save Trusted Baseline' while balance.txt still says Rs. 5000." },
+    { "id": "h2", "stepId": "step-2", "level": 1, "text": "Change Rs. 5000 to Rs. 50000 and hit 'Save Changes'." },
+    { "id": "h3", "stepId": "step-3", "level": 2, "text": "Click 'Verify Integrity' (or run 'sha256sum -c checksum.txt' in Terminal Mode) to trigger the tamper alert." },
+    { "id": "h4", "stepId": "step-4", "level": 2, "text": "Press 'Restore Original File' and verify one more time until the badge turns green!" }
+  ],
+  "validationRules": [
+    { "ruleId": "baseline-saved", "description": "Saved a trusted SHA-256 baseline of the original Rs. 5000 file." },
+    { "ruleId": "tamper-detected", "description": "Modified the file and caught an integrity mismatch." },
+    { "ruleId": "restored-verified", "description": "Restored the original content and verified it matches the baseline." }
+  ],
+  "successConditions": [
+    "Baseline saved, modification detected via SHA-256 mismatch, and original file restored & re-verified."
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "If you change just ONE digit inside a large document, what happens to its SHA-256 checksum?",
+      "options": [
+        { "id": "a", "label": "Only the very last character changes" },
+        { "id": "b", "label": "The entire checksum changes completely" },
+        { "id": "c", "label": "Nothing changes unless more than half the file is edited" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "That is the Avalanche Effect — even one tiny edit yields a completely different 64-character fingerprint."
+    },
+    {
+      "id": "q2",
+      "question": "A trusted SHA-256 checksum mismatch tells you that a file changed. What does it NOT tell you by itself?",
+      "options": [
+        { "id": "a", "label": "Whether the file differs from the trusted baseline" },
+        { "id": "b", "label": "Who specifically made the change" },
+        { "id": "c", "label": "Whether the current text matches the original hash" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Checksums detect *that* a change occurred, not *who* made it. You need audit logs or signatures to trace identity."
+    },
+    {
+      "id": "q3",
+      "question": "Why must you save the baseline checksum BEFORE an incident occurs?",
+      "options": [
+        { "id": "a", "label": "So you have a trustworthy fingerprint to compare future copies against" },
+        { "id": "b", "label": "Because checksums stop working after midnight" },
+        { "id": "c", "label": "To make the file size smaller" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Without a known-good baseline captured earlier, you cannot prove whether the current file is clean or modified."
+    }
+  ],
+  "explanations": {
+    "checksum": "A fixed-length string (64 hex characters for SHA-256) produced from a file's exact contents.",
+    "baseline": "A trusted copy of the checksum recorded when you know the file is authentic and unchanged.",
+    "avalanche": "A tiny change in input causes a huge, unpredictable change in the hash output."
+  },
+  "suggestedCommands": [
+    {
+      "command": "sha256sum balance.txt",
+      "description": "Generate SHA-256 fingerprint",
+      "explanation": "Reads balance.txt and prints its real 64-character SHA-256 hash."
+    },
+    {
+      "command": "sha256sum -c checksum.txt",
+      "description": "Verify integrity against baseline",
+      "explanation": "Recomputes the hash and prints OK if intact, or FAILED if tampered."
+    }
+  ]
+}
