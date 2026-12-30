@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" role="img" aria-label="Cyber Foundations Lab Architecture">
+  <rect width="820" height="340" rx="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="410" y="34" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="800" fill="#0F172A">Cyber Foundations Lab — Offline-First Architecture</text>
+
+  <rect x="28" y="60" width="490" height="252" rx="16" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="273" y="84" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1D4ED8">Student Browser (100% Local Sandbox)</text>
+
+  <rect x="48" y="102" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="118" y="128" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0F172A">Next.js App Pages</text>
+  <text x="118" y="148" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">/ /labs /assessment /docs</text>
+
+  <rect x="204" y="102" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="274" y="128" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0F172A">LabShell Engine</text>
+  <text x="274" y="148" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">Byte, Hints, Quiz, Grading</text>
+
+  <rect x="360" y="102" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="430" y="128" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0F172A">8 Live Simulations</text>
+  <text x="430" y="148" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">VFS, SHA-256, Email, etc.</text>
+
+  <rect x="48" y="196" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <text x="118" y="222" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#065F46">Zustand + localStorage</text>
+  <text x="118" y="242" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">XP, Badges, History</text>
+
+  <rect x="204" y="196" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+  <text x="274" y="222" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#92400E">Safe Terminal</text>
+  <text x="274" y="242" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">Allowlist Interpreter</text>
+
+  <rect x="360" y="196" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2"/>
+  <text x="430" y="222" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#5B21B6">Local PDF Builder</text>
+  <text x="430" y="242" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">pdf-lib (Zero Upload)</text>
+
+  <line x1="188" y1="133" x2="204" y2="133" stroke="#2563EB" stroke-width="2"/>
+  <line x1="344" y1="133" x2="360" y2="133" stroke="#2563EB" stroke-width="2"/>
+  <line x1="430" y1="164" x2="274" y2="196" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
+  <line x1="274" y1="164" x2="118" y2="196" stroke="#10B981" stroke-width="2"/>
+
+  <rect x="546" y="60" width="246" height="118" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="669" y="84" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#065F46">Next.js Standalone Server</text>
+  <text x="669" y="110" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0F172A">Port 3000 · Non-Root User</text>
+  <text x="669" y="132" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0F172A">GET /api/health</text>
+  <text x="669" y="154" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">Allowlisted Student Docs Reader</text>
+
+  <rect x="546" y="196" width="246" height="116" rx="16" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="669" y="220" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#92400E">Repo-Only (Not Bundled)</text>
+  <text x="669" y="246" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0F172A">docs/instructor-guide/</text>
+  <text x="669" y="266" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">Answer keys &amp; teaching plans</text>
+  <text x="669" y="292" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0F172A">killercoda/ Real-Linux Scripts</text>
+
+  <line x1="518" y1="120" x2="546" y2="120" stroke="#10B981" stroke-width="2.5"/>
+</svg>
