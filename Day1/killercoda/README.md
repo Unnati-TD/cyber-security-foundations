@@ -4,9 +4,19 @@ The web app runs 100% safely in the browser everywhere (`localhost:3000`, Killer
 
 If you *also* want to practice **Labs 01–03** inside a real Ubuntu/Linux terminal (such as a Killercoda playground or classroom VM), use these safe helper scripts. Every script operates strictly inside an isolated `/tmp/cyber-lab-*` folder and never touches your personal files.
 
-## Running the Web App on Killercoda
+## Running the Web App on Killercoda (Easiest)
+
+From the repository root:
 
 ```bash
+sudo bash install.sh
+cyberlab -y
+```
+
+Or manually:
+
+```bash
+cd Day1
 npm ci
 npm run build
 npm start

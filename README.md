@@ -50,10 +50,39 @@ Plus the **Junior Security Analyst Final Assessment** (100 marks, 70% pass, time
 
 ---
 
-## Quick Start (`Day1`)
+## One-Command Student Launch (`cyberlab` CLI)
+
+Install **`cyberlab`** onto your system `PATH` once (just like `ls` — installs to `/usr/local/bin/cyberlab`, or pass `--bin-dir /bin` explicitly, with automatic `~/.local/bin` fallback without sudo):
 
 ```bash
 git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+```
+
+Now from **any folder**, students just type:
+
+```bash
+cyberlab
+```
+
+It automatically checks & installs missing prerequisites (`git`, `curl`, `sha256sum`, `Node.js 20+`, `npm ci`), builds if needed, and starts all Day 1 labs on **[http://localhost:3000](http://localhost:3000)**!
+
+| Command | What it does |
+| :--- | :--- |
+| `cyberlab` | Check/install prerequisites and start the labs (default) |
+| `cyberlab check` | Inspect prerequisites without modifying anything |
+| `cyberlab setup -y` | Unattended install of prerequisites + dependencies |
+| `cyberlab status` | Check if the lab server is running & healthy |
+| `cyberlab cli 01` *(or `02`, `03`)* | Launch optional real-Linux Killercoda script in `/tmp` |
+| `cyberlab clean` | Remove temporary `/tmp/cyber-lab-*` folders |
+| `cyberlab --port 3001` | Run on an alternate port (also supports `--dev`, `--with-docker`, `--with-nginx`, `--dry-run`) |
+
+> **Tip (Killercoda / Ubuntu classrooms):** Run `sudo bash install.sh && cyberlab -y` and students are straight into the labs!
+
+### Manual Quick Start (`Day1`)
+
+```bash
 cd cyber-security-foundations/Day1
 npm ci
 npm run dev

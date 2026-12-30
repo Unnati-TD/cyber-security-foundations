@@ -173,6 +173,15 @@ The **Junior Security Analyst** assessment (`/assessment`) combines 7 randomized
 
 ## Deployment & Quick Start
 
+### One-Command Launcher (`cyberlab`)
+
+From the repository root, install the `cyberlab` CLI onto your `PATH` once (just like `ls`):
+
+```bash
+sudo bash ../install.sh    # run from Day1/, or `sudo bash install.sh` from repo root
+cyberlab                   # checks/installs prerequisites and launches Day 1 labs!
+```
+
 ### Local Development
 
 ```bash
