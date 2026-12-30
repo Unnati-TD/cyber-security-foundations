@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cyber-foundations-lab
+  namespace: cyber-foundations
+  labels:
+    app: cyber-foundations-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: cyber-foundations-lab
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
