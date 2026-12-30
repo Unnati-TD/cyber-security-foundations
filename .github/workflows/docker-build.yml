@@ -20,7 +20,8 @@ jobs:
       - name: Build container image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: Day1
+          file: Day1/Dockerfile
           push: false
           load: true
           tags: cyber-foundations-lab:ci
