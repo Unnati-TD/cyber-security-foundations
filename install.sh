@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Installer for the global 'cyberlab' command (installs to /usr/local/bin/cyberlab by default).
-# Usage:
-#   sudo bash install.sh                  # System-wide (/usr/local/bin/cyberlab — on PATH for all users)
-#   sudo bash install.sh --bin-dir /bin   # Explicitly place in /bin
-#   bash install.sh                       # Uses sudo if available, else ~/.local/bin/cyberlab
+# One-command installer for the global 'cyberlab' CTF CLI (pure Bash, zero Node/Python/Docker).
+#   sudo bash install.sh                  -> installs to /usr/local/bin/cyberlab (on PATH everywhere)
+#   sudo bash install.sh --bin-dir /bin   -> explicitly installs into /bin
+#   bash install.sh                       -> uses sudo if available, else ~/.local/bin/cyberlab
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,4 +14,5 @@ if [[ ! -f "$TOOL_SRC" ]]; then
 fi
 
 chmod +x "$TOOL_SRC"
+chmod +x "$SCRIPT_DIR"/Day1/lib/*.sh "$SCRIPT_DIR"/Day1/challenges/*/challenge.sh 2>/dev/null || true
 CYBERLAB_REPO_ROOT="$SCRIPT_DIR" exec bash "$TOOL_SRC" install-tool "$@"

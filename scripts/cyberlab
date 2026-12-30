@@ -1,34 +1,62 @@
 #!/usr/bin/env bash
-# cyberlab — All-in-one prerequisite checker, installer & launcher for Cyber Security Foundations.
-# Install globally onto PATH via:  sudo bash install.sh
-# Usage (from anywhere, just like ls):  cyberlab [command] [options]
+# cyberlab — Pure-Bash shell-only CTF CLI for Cyber Security Foundations.
+# Install globally onto PATH via: sudo bash install.sh
+# Run from any folder just like 'ls': cyberlab
 set -euo pipefail
 
-VERSION="1.0.0"
-DEFAULT_PORT="3000"
-DEFAULT_DAY="1"
 DEFAULT_BIN_DIR="/usr/local/bin"
 SYSTEM_CONF="/etc/cyberlab.conf"
 USER_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/cyberlab/config"
 
-# Colors (disabled automatically when output is piped or NO_COLOR is set)
-if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
-  C_RESET=$'\033[0m'
-  C_BOLD=$'\033[1m'
-  C_BLUE=$'\033[34m'
-  C_GREEN=$'\033[32m'
-  C_YELLOW=$'\033[33m'
-  C_RED=$'\033[31m'
-  C_DIM=$'\033[2m'
+resolve_repo_root() {
+  if [[ -n "${CYBERLAB_REPO_ROOT:-}" && -d "$CYBERLAB_REPO_ROOT" ]]; then
+    printf "%s" "$CYBERLAB_REPO_ROOT"; return 0
+  fi
+  if [[ -f "$USER_CONF" ]]; then
+    # shellcheck disable=SC1090
+    source "$USER_CONF"
+    [[ -n "${REPO_ROOT:-}" && -d "$REPO_ROOT" ]] && { printf "%s" "$REPO_ROOT"; return 0; }
+  fi
+  if [[ -f "$SYSTEM_CONF" ]]; then
+    # shellcheck disable=SC1090
+    source "$SYSTEM_CONF"
+    [[ -n "${REPO_ROOT:-}" && -d "$REPO_ROOT" ]] && { printf "%s" "$REPO_ROOT"; return 0; }
+  fi
+  local script_dir
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  if [[ -d "$script_dir/../Day1" ]]; then
+    printf "%s" "$(cd "$script_dir/.." && pwd)"; return 0
+  fi
+  if [[ -d "$PWD/Day1" ]]; then
+    printf "%s" "$PWD"; return 0
+  fi
+  return 1
+}
+
+REPO_ROOT="$(resolve_repo_root || true)"
+if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/Day1/lib/common.sh" ]]; then
+  # shellcheck disable=SC1090
+  source "$REPO_ROOT/Day1/lib/common.sh"
 else
-  C_RESET=""; C_BOLD=""; C_BLUE=""; C_GREEN=""; C_YELLOW=""; C_RED=""; C_DIM=""
+  CYBERLAB_VERSION="2.0.0"
+  C_RESET=""; C_BOLD=""; C_DIM=""; C_BLUE=""; C_CYAN=""; C_GREEN=""; C_YELLOW=""; C_RED=""
+  ok() { printf "[OK] %s\n" "$1"; }
+  warn() { printf "[WARN] %s\n" "$1"; }
+  fail() { printf "[FAIL] %s\n" "$1"; }
+  info() { printf "==> %s\n" "$1"; }
+  err() { printf "Error: %s\n" "$1" >&2; }
 fi
 
-ok()   { printf "  %s[OK]%s   %s\n" "$C_GREEN" "$C_RESET" "$1"; }
-warn() { printf "  %s[WARN]%s %s\n" "$C_YELLOW" "$C_RESET" "$1"; }
-fail() { printf "  %s[MISS]%s %s\n" "$C_RED" "$C_RESET" "$1"; }
-info() { printf "%s==>%s %s\n" "$C_BLUE$C_BOLD" "$C_RESET" "$1"; }
-err()  { printf "%sError:%s %s\n" "$C_RED$C_BOLD" "$C_RESET" "$1" >&2; }
+detect_pkg_manager() {
+  if command -v apt-get >/dev/null 2>&1; then printf "apt"
+  elif command -v dnf >/dev/null 2>&1; then printf "dnf"
+  elif command -v yum >/dev/null 2>&1; then printf "yum"
+  elif command -v pacman >/dev/null 2>&1; then printf "pacman"
+  elif command -v apk >/dev/null 2>&1; then printf "apk"
+  elif command -v brew >/dev/null 2>&1; then printf "brew"
+  else printf "unknown"
+  fi
+}
 
 run_cmd() {
   if [[ "$DRY_RUN" == "1" ]]; then
@@ -44,600 +72,472 @@ as_root() {
   elif command -v sudo >/dev/null 2>&1; then
     run_cmd sudo "$@"
   else
-    err "Root privileges (sudo) are required for: $*"
+    err "Root privileges (sudo) required for: $*"
     return 1
   fi
 }
 
-resolve_repo_root() {
-  if [[ -n "${CYBERLAB_REPO_ROOT:-}" && -d "$CYBERLAB_REPO_ROOT" ]]; then
-    printf "%s" "$CYBERLAB_REPO_ROOT"
-    return 0
-  fi
-  if [[ -f "$USER_CONF" ]]; then
-    # shellcheck disable=SC1090
-    source "$USER_CONF"
-    if [[ -n "${REPO_ROOT:-}" && -d "$REPO_ROOT" ]]; then
-      printf "%s" "$REPO_ROOT"
-      return 0
-    fi
-  fi
-  if [[ -f "$SYSTEM_CONF" ]]; then
-    # shellcheck disable=SC1090
-    source "$SYSTEM_CONF"
-    if [[ -n "${REPO_ROOT:-}" && -d "$REPO_ROOT" ]]; then
-      printf "%s" "$REPO_ROOT"
-      return 0
-    fi
-  fi
-  # Walk up from script location if run directly from scripts/cyberlab
-  local script_dir
-  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  if [[ -d "$script_dir/../Day1" ]]; then
-    printf "%s" "$(cd "$script_dir/.." && pwd)"
-    return 0
-  fi
-  if [[ -d "$PWD/Day1" ]]; then
-    printf "%s" "$PWD"
-    return 0
-  fi
-  return 1
-}
-
-get_node_major() {
-  if ! command -v node >/dev/null 2>&1; then
-    printf "0"
-    return 0
-  fi
-  local ver
-  ver="$(node -v 2>/dev/null || printf "v0")"
-  ver="${ver#v}"
-  printf "%s" "${ver%%.*}"
-}
-
-detect_pkg_manager() {
-  if command -v apt-get >/dev/null 2>&1; then printf "apt"
-  elif command -v dnf >/dev/null 2>&1; then printf "dnf"
-  elif command -v yum >/dev/null 2>&1; then printf "yum"
-  elif command -v pacman >/dev/null 2>&1; then printf "pacman"
-  elif command -v apk >/dev/null 2>&1; then printf "apk"
-  elif command -v brew >/dev/null 2>&1; then printf "brew"
-  else printf "unknown"
-  fi
-}
-
-port_in_use() {
-  local port="$1"
-  if command -v ss >/dev/null 2>&1; then
-    ss -ltn 2>/dev/null | grep -qE ":${port}[[:space:]]" && return 0
-  elif command -v lsof >/dev/null 2>&1; then
-    lsof -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && return 0
-  elif command -v nc >/dev/null 2>&1; then
-    nc -z 127.0.0.1 "$port" >/dev/null 2>&1 && return 0
-  fi
-  return 1
-}
-
-check_health() {
-  local port="$1"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsS --max-time 2 "http://127.0.0.1:${port}/api/health" >/dev/null 2>&1
-    return $?
-  fi
-  return 1
-}
-
 banner() {
-  printf "\n%s  Cyber Foundations Lab CLI (v%s)%s\n" "$C_BLUE$C_BOLD" "$VERSION" "$C_RESET"
-  printf "  %sLearn Cybersecurity by Doing — zero setup stress.%s\n\n" "$C_DIM" "$C_RESET"
+  printf "\n%s  +======================================================+%s\n" "$C_BLUE$C_BOLD" "$C_RESET"
+  printf "%s  |   CYBER FOUNDATIONS CTF  (Shell-Only · v%s)       |%s\n" "$C_BLUE$C_BOLD" "$CYBERLAB_VERSION" "$C_RESET"
+  printf "%s  |   Learn Cybersecurity by Doing — No GUI Required     |%s\n" "$C_BLUE$C_BOLD" "$C_RESET"
+  printf "%s  +======================================================+%s\n\n" "$C_BLUE$C_BOLD" "$C_RESET"
 }
 
 usage() {
   banner
   cat << 'EOF'
-Usage: cyberlab [command] [options]
+Usage: cyberlab <command> [args] [options]
 
-Commands:
-  start             Check/install prerequisites, build if needed, and launch labs (default)
-  check             Inspect system prerequisites without installing anything
-  setup             Check and install all missing prerequisites + npm dependencies
-  status            Show whether the lab server is currently running
-  cli [01|02|03]    Launch optional real-Linux Killercoda companion script (in /tmp)
-  clean             Remove temporary /tmp/cyber-lab-* practice directories
-  install-tool      Install 'cyberlab' onto PATH (/usr/local/bin by default)
-  help              Show this help message
-  version           Print version
+CTF Gameplay:
+  cyberlab                    Show scoreboard & quick start guide
+  cyberlab start <1-8|boss>   Set up an isolated challenge in ~/cyber-ctf/
+  cyberlab brief <1-8|boss>   Re-print the mission briefing & objective
+  cyberlab hint  <1-8|boss>   Get progressive hint (Level 1 -> 2 -> 3)
+  cyberlab answer <4|5|6|7>   Interactive investigation prompt (Labs 04-07)
+  cyberlab verify <1-8|boss>  Verify your fix / work and print your FLAG{...}
+  cyberlab submit <FLAG>      Submit FLAG{...} to earn XP and unlock badges
+  cyberlab boss               Shortcut for: cyberlab start boss (Final CTF!)
+  cyberlab status             Show solved labs, XP, badges, and progress bar
+  cyberlab scoreboard         Alias for status (includes history)
+  cyberlab export [json|csv]  Export progress to ~/cyber-ctf/progress.{json,csv}
+  cyberlab docs [topic]       Read built-in glossary/cheatsheet/faq in terminal
+  cyberlab reset <1-8|boss|all> Reset a single sandbox or all progress
+
+System & Setup:
+  cyberlab check              Check required POSIX/GNU shell tools
+  cyberlab setup [-y]         Install missing shell prerequisites (no Node/Docker!)
+  cyberlab install-tool       Install 'cyberlab' onto PATH (/usr/local/bin)
+  cyberlab help               Show this help menu
+  cyberlab version            Print version
 
 Options:
-  --day <N>         Select lab day folder (default: 1 -> Day1/)
-  --port <PORT>     Server port 1024-65535 (default: 3000)
-  --dev             Run development server (npm run dev) instead of production build
-  --with-docker     Also check/install Docker during setup
-  --with-nginx      Also install Nginx (for optional native Lab 03 practice)
-  --bin-dir <DIR>   Target directory for install-tool (e.g. /usr/local/bin or /bin)
-  -y, --yes         Answer yes automatically (great for classrooms / Killercoda)
-  --dry-run         Preview install commands without changing your machine
+  --bin-dir <DIR>             Target dir for install-tool (default: /usr/local/bin)
+  --with-nginx                Also install Nginx during setup (optional)
+  -y, --yes                   Auto-confirm setup/reset prompts
+  --dry-run                   Preview commands without modifying your machine
 
-Examples:
-  cyberlab                    # One command: check, install, start Day 1 labs!
-  cyberlab check              # Just verify what's installed
-  cyberlab setup -y           # Unattended classroom prerequisite install
-  cyberlab cli 01             # Practice Lab 01 permissions in real Linux (/tmp)
-  cyberlab --port 3001        # Start on a different port
+Quick Example:
+  cyberlab start 1
+  cd ~/cyber-ctf/lab-01
+  ls -la
+  chmod 600 secret.txt
+  cyberlab verify 1
+  cyberlab submit 'FLAG{lab01-...}'
 EOF
 }
 
-validate_inputs() {
-  if ! [[ "$DAY" =~ ^[0-9]+$ ]] || [[ "$DAY" -lt 1 ]]; then
-    err "Invalid --day value: '$DAY'. Use a positive integer (e.g. 1)."
-    exit 1
-  fi
-  if ! [[ "$PORT" =~ ^[0-9]+$ ]] || [[ "$PORT" -lt 1024 ]] || [[ "$PORT" -gt 65535 ]]; then
-    err "Invalid --port value: '$PORT'. Use a number between 1024 and 65535."
+require_repo() {
+  if [[ -z "$REPO_ROOT" || ! -d "$REPO_ROOT/Day1/challenges" ]]; then
+    err "Cannot locate Day1/challenges. Re-run 'sudo bash install.sh' inside the cloned repo."
     exit 1
   fi
 }
 
-confirm_or_skip() {
-  local prompt="$1"
-  if [[ "$AUTO_YES" == "1" || "$DRY_RUN" == "1" ]]; then
-    return 0
-  fi
-  if [[ ! -t 0 ]]; then
-    return 1
-  fi
-  printf "%s [Y/n] " "$prompt"
-  local reply=""
-  read -r reply || true
-  case "$reply" in
-    ""|[Yy]|[Yy][Ee][Ss]) return 0 ;;
-    *) return 1 ;;
-  esac
+challenge_dir_for() {
+  local n="$1"
+  printf "%s/Day1/challenges/%s" "$REPO_ROOT" "$(lab_slug "$n")"
 }
 
 cmd_check() {
   local missing=0
-  local repo_root=""
-  local day_dir=""
-  repo_root="$(resolve_repo_root || true)"
-  [[ -n "$repo_root" ]] && day_dir="$repo_root/Day${DAY}"
+  info "Checking shell-only prerequisites (zero Node.js / Docker / Python needed)..."
+  printf "  OS: %s (%s) · PkgMgr: %s · Bash: %s\n" \
+    "$(uname -s)" "$(uname -m)" "$(detect_pkg_manager)" "${BASH_VERSION%%(*}"
 
-  info "Checking prerequisites for Day${DAY}..."
-  printf "  %sOS:%s     %s (%s)\n" "$C_DIM" "$C_RESET" "$(uname -s)" "$(uname -m)"
-  printf "  %sPkgMgr:%s %s\n" "$C_DIM" "$C_RESET" "$(detect_pkg_manager)"
-  if [[ -n "$repo_root" ]]; then
-    ok "Repository found: $repo_root"
-  else
-    fail "Repository not found (run from repo root or re-run 'sudo bash install.sh')"
-    missing=$((missing + 1))
-  fi
-
-  for tool in git curl sha256sum; do
+  local tool
+  for tool in bash awk sed grep stat curl git date od tr cut sort; do
     if command -v "$tool" >/dev/null 2>&1; then
-      ok "$tool installed ($(command -v "$tool"))"
+      ok "$tool ($(command -v "$tool"))"
     else
-      if [[ "$tool" == "sha256sum" ]] && command -v shasum >/dev/null 2>&1; then
-        ok "shasum installed (macOS SHA-256 equivalent)"
-      else
-        fail "$tool is missing"
-        missing=$((missing + 1))
-      fi
+      fail "$tool missing"
+      missing=$((missing + 1))
     fi
   done
 
-  local node_major
-  node_major="$(get_node_major)"
-  if [[ "$node_major" -ge 20 ]]; then
-    ok "Node.js $(node -v) (>= 20 required)"
-  elif [[ "$node_major" -gt 0 ]]; then
-    fail "Node.js $(node -v) is too old (Node.js 20+ required)"
-    missing=$((missing + 1))
+  if command -v sha256sum >/dev/null 2>&1; then
+    ok "sha256sum ($(command -v sha256sum))"
+  elif command -v shasum >/dev/null 2>&1; then
+    ok "shasum (macOS SHA-256 equivalent)"
   else
-    fail "Node.js is not installed (Node.js 20+ required)"
+    fail "sha256sum (or shasum) missing"
     missing=$((missing + 1))
   fi
 
-  if command -v npm >/dev/null 2>&1; then
-    ok "npm $(npm -v) installed"
+  if command -v nc >/dev/null 2>&1; then
+    ok "nc installed (optional — enables live local socket test in Lab 03)"
   else
-    fail "npm is not installed"
-    missing=$((missing + 1))
+    warn "nc not installed (optional — Lab 03 works cleanly without it)"
   fi
-
-  if [[ -n "$day_dir" && -d "$day_dir" ]]; then
-    if [[ -d "$day_dir/node_modules" ]]; then
-      ok "Day${DAY}/node_modules installed"
-    else
-      fail "Day${DAY}/node_modules missing (run 'cyberlab setup')"
-      missing=$((missing + 1))
-    fi
-  elif [[ -n "$repo_root" ]]; then
-    fail "Folder Day${DAY}/ does not exist in $repo_root"
-    missing=$((missing + 1))
-  fi
-
-  # Optional tools (never fail base check unless explicitly requested)
-  if command -v docker >/dev/null 2>&1; then
-    ok "Docker installed (optional): $(docker --version 2>/dev/null || echo 'available')"
-  else
-    warn "Docker not installed (optional — only needed for container hosting)"
-  fi
-
   if command -v nginx >/dev/null 2>&1; then
-    ok "Nginx installed (optional — for native Lab 03 practice)"
+    ok "nginx installed (optional — bonus real systemctl notes in Lab 03)"
   else
-    warn "Nginx not installed (optional — Lab 03 runs cleanly in browser without it)"
-  fi
-
-  if check_health "$PORT"; then
-    ok "Lab server is already running & healthy at http://localhost:${PORT}"
-  elif port_in_use "$PORT"; then
-    warn "Port ${PORT} is currently in use by another process (use --port 3001 if needed)"
-  else
-    ok "Port ${PORT} is free and ready"
+    warn "nginx not installed (optional — Lab 03 uses safe unprivileged sandbox)"
   fi
 
   printf "\n"
   if [[ "$missing" -eq 0 ]]; then
-    info "All required prerequisites are ready!"
+    ok "All shell prerequisites are ready! Start with: cyberlab start 1"
     return 0
   else
-    warn "${missing} required item(s) missing. Run 'cyberlab setup' (or just 'cyberlab') to install."
+    warn "$missing tool(s) missing. Run: cyberlab setup -y"
     return 1
   fi
 }
 
-install_system_packages() {
-  local pm
+cmd_setup() {
+  local pm pkgs=()
   pm="$(detect_pkg_manager)"
-  local pkgs=()
-  command -v git >/dev/null 2>&1 || pkgs+=("git")
+  command -v awk >/dev/null 2>&1 || pkgs+=("gawk")
+  command -v sed >/dev/null 2>&1 || pkgs+=("sed")
+  command -v grep >/dev/null 2>&1 || pkgs+=("grep")
   command -v curl >/dev/null 2>&1 || pkgs+=("curl")
+  command -v git >/dev/null 2>&1 || pkgs+=("git")
   if ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>&1; then
+    pkgs+=("coreutils")
+  fi
+  if ! command -v stat >/dev/null 2>&1; then
     pkgs+=("coreutils")
   fi
   if [[ "$WITH_NGINX" == "1" ]] && ! command -v nginx >/dev/null 2>&1; then
     pkgs+=("nginx")
   fi
 
-  if [[ "${#pkgs[@]}" -gt 0 ]]; then
-    info "Installing base tools: ${pkgs[*]}"
-    case "$pm" in
-      apt)
-        as_root apt-get update -y
-        as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}" ca-certificates
-        ;;
-      dnf) as_root dnf install -y "${pkgs[@]}" ;;
-      yum) as_root yum install -y "${pkgs[@]}" ;;
-      pacman) as_root pacman -Sy --noconfirm "${pkgs[@]}" ;;
-      apk) as_root apk add --no-cache "${pkgs[@]}" ;;
-      brew) run_cmd brew install "${pkgs[@]}" ;;
-      *)
-        err "Unsupported package manager. Please install manually: ${pkgs[*]}"
-        return 1
-        ;;
-    esac
-  fi
-
-  local node_major
-  node_major="$(get_node_major)"
-  if [[ "$node_major" -lt 20 ]]; then
-    info "Installing Node.js 22 LTS..."
-    case "$pm" in
-      apt)
-        as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates gnupg
-        if [[ "$DRY_RUN" == "1" ]]; then
-          printf "  %s[dry-run]%s curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs\n" "$C_DIM" "$C_RESET"
-        else
-          local tmp_script
-          tmp_script="$(mktemp)"
-          curl -fsSL https://deb.nodesource.com/setup_22.x -o "$tmp_script"
-          as_root bash "$tmp_script"
-          rm -f "$tmp_script"
-          as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs
-        fi
-        ;;
-      dnf) as_root dnf install -y nodejs npm ;;
-      yum) as_root yum install -y nodejs npm ;;
-      pacman) as_root pacman -Sy --noconfirm nodejs npm ;;
-      apk) as_root apk add --no-cache nodejs npm ;;
-      brew) run_cmd brew install node@22 ;;
-      *)
-        err "Please install Node.js 20+ manually from https://nodejs.org/"
-        return 1
-        ;;
-    esac
-  fi
-
-  if [[ "$WITH_DOCKER" == "1" ]] && ! command -v docker >/dev/null 2>&1; then
-    info "Installing Docker (optional flag --with-docker)..."
-    case "$pm" in
-      apt)
-        as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 || \
-          as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose
-        ;;
-      dnf) as_root dnf install -y docker docker-compose-plugin ;;
-      brew) run_cmd brew install --cask docker ;;
-      *) warn "Install Docker manually from https://docs.docker.com/get-docker/" ;;
-    esac
-  fi
-}
-
-cmd_setup() {
-  local repo_root
-  repo_root="$(resolve_repo_root)" || {
-    err "Could not locate repository folder. Re-run 'sudo bash install.sh' inside the cloned repo."
-    exit 1
-  }
-  local day_dir="$repo_root/Day${DAY}"
-  if [[ ! -d "$day_dir" ]]; then
-    err "Folder $day_dir does not exist."
-    exit 1
-  fi
-
-  if ! cmd_check; then
-    if ! confirm_or_skip "Install missing prerequisites now?"; then
-      err "Setup cancelled by user."
-      exit 1
-    fi
-  fi
-
-  install_system_packages
-
-  if [[ ! -d "$day_dir/node_modules" ]]; then
-    info "Installing npm packages in $day_dir (first time only)..."
-    if [[ "$DRY_RUN" == "1" ]]; then
-      printf "  %s[dry-run]%s (cd %s && npm ci)\n" "$C_DIM" "$C_RESET" "$day_dir"
-    else
-      (cd "$day_dir" && npm ci)
-    fi
-  else
-    ok "Day${DAY}/node_modules already installed — skipping npm ci"
-  fi
-
-  info "Setup complete! Launch the labs anytime with: cyberlab"
-}
-
-cmd_start() {
-  local repo_root
-  repo_root="$(resolve_repo_root)" || {
-    err "Could not locate repository folder. Re-run 'sudo bash install.sh' inside the cloned repo."
-    exit 1
-  }
-  local day_dir="$repo_root/Day${DAY}"
-  if [[ ! -d "$day_dir" ]]; then
-    err "Folder $day_dir does not exist."
-    exit 1
-  fi
-
-  if check_health "$PORT"; then
-    info "Cyber Foundations Lab (Day${DAY}) is already running!"
-    printf "  Open in your browser: %shttp://localhost:%s%s\n" "$C_GREEN$C_BOLD" "$PORT" "$C_RESET"
+  if [[ "${#pkgs[@]}" -eq 0 ]]; then
+    ensure_state
+    ok "Everything is already installed! Zero extra packages needed."
+    info "Run 'cyberlab start 1' to jump into Lab 01."
     return 0
   fi
 
-  if ! cmd_check; then
-    if confirm_or_skip "Install missing prerequisites and continue?"; then
-      install_system_packages
-      if [[ ! -d "$day_dir/node_modules" ]]; then
-        info "Installing npm dependencies..."
-        if [[ "$DRY_RUN" == "1" ]]; then
-          printf "  %s[dry-run]%s (cd %s && npm ci)\n" "$C_DIM" "$C_RESET" "$day_dir"
-        else
-          (cd "$day_dir" && npm ci)
-        fi
-      fi
-    else
-      err "Cannot start until required prerequisites are installed."
-      exit 1
-    fi
+  info "Missing packages to install: ${pkgs[*]}"
+  if [[ "$AUTO_YES" != "1" && "$DRY_RUN" != "1" && -t 0 ]]; then
+    printf "Install now via %s? [Y/n] " "$pm"
+    local reply=""
+    read -r reply || true
+    case "$reply" in ""|[Yy]|[Yy][Ee][Ss]) ;; *) err "Cancelled."; exit 1 ;; esac
   fi
 
-  if port_in_use "$PORT"; then
-    err "Port $PORT is already used by another program. Try: cyberlab --port 3001"
-    exit 1
-  fi
-
-  printf "\n%s==========================================================%s\n" "$C_BLUE" "$C_RESET"
-  printf "  %sCyber Foundations Lab — Day %s Ready!%s\n" "$C_BOLD" "$DAY" "$C_RESET"
-  printf "  Open:       %shttp://localhost:%s%s\n" "$C_GREEN$C_BOLD" "$PORT" "$C_RESET"
-  printf "  Lab 01-08:  http://localhost:%s/labs/lab-01 ... lab-08\n" "$PORT"
-  printf "  Assessment: http://localhost:%s/assessment\n" "$PORT"
-  printf "  Dashboard:  http://localhost:%s/dashboard\n" "$PORT"
-  printf "  Docs:       http://localhost:%s/docs\n" "$PORT"
-  printf "  Press Ctrl+C to stop the server.\n"
-  printf "%s==========================================================%s\n\n" "$C_BLUE" "$C_RESET"
-
-  if [[ "$DRY_RUN" == "1" ]]; then
-    if [[ "$DEV_MODE" == "1" ]]; then
-      printf "  %s[dry-run]%s (cd %s && npm run dev -- --port %s)\n" "$C_DIM" "$C_RESET" "$day_dir" "$PORT"
-    else
-      printf "  %s[dry-run]%s (cd %s && npm run build && npx next start --port %s --hostname 0.0.0.0)\n" "$C_DIM" "$C_RESET" "$day_dir" "$PORT"
-    fi
-    return 0
-  fi
-
-  if [[ "$DEV_MODE" == "1" ]]; then
-    exec bash -c 'cd "$1" && exec npx next dev --port "$2" --hostname 0.0.0.0' _ "$day_dir" "$PORT"
-  fi
-
-  if [[ ! -d "$day_dir/.next" ]]; then
-    info "Building production app once for fast loading..."
-    (cd "$day_dir" && npm run build)
-  fi
-
-  if [[ -f "$day_dir/.next/standalone/server.js" ]]; then
-    cp -ru "$day_dir/public" "$day_dir/.next/standalone/" 2>/dev/null || cp -r "$day_dir/public" "$day_dir/.next/standalone/"
-    mkdir -p "$day_dir/.next/standalone/.next"
-    cp -ru "$day_dir/.next/static" "$day_dir/.next/standalone/.next/" 2>/dev/null || cp -r "$day_dir/.next/static" "$day_dir/.next/standalone/.next/"
-    cp -ru "$day_dir/docs" "$day_dir/.next/standalone/" 2>/dev/null || cp -r "$day_dir/docs" "$day_dir/.next/standalone/"
-    exec bash -c 'cd "$1/.next/standalone" && PORT="$2" HOSTNAME="0.0.0.0" NEXT_TELEMETRY_DISABLED=1 exec node server.js' _ "$day_dir" "$PORT"
-  fi
-
-  exec bash -c 'cd "$1" && PORT="$2" HOSTNAME="0.0.0.0" exec npx next start --port "$2" --hostname 0.0.0.0' _ "$day_dir" "$PORT"
+  case "$pm" in
+    apt)
+      as_root apt-get update -y
+      as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}"
+      ;;
+    dnf) as_root dnf install -y "${pkgs[@]}" ;;
+    yum) as_root yum install -y "${pkgs[@]}" ;;
+    pacman) as_root pacman -Sy --noconfirm "${pkgs[@]}" ;;
+    apk) as_root apk add --no-cache "${pkgs[@]}" ;;
+    brew) run_cmd brew install "${pkgs[@]}" ;;
+    *) err "Unknown package manager; please install manually: ${pkgs[*]}"; exit 1 ;;
+  esac
+  ensure_state
+  ok "Setup complete! Start playing: cyberlab start 1"
 }
 
 cmd_status() {
-  if check_health "$PORT"; then
-    ok "Cyber Foundations Lab is RUNNING at http://localhost:${PORT}"
-    exit 0
-  elif port_in_use "$PORT"; then
-    warn "Something is listening on port ${PORT}, but /api/health did not respond."
+  require_repo
+  ensure_state
+  local xp solved badge_count bar
+  xp="$(total_xp)"
+  solved="$(solved_lab_count)"
+  badge_count="$(wc -l < "$BADGES_FILE" | tr -d ' ')"
+  bar="$(draw_bar "$solved" 8 24)"
+
+  banner
+  printf "  %sProgress:%s %s %s/8 labs   %sXP:%s %s%s / 800%s   %sBadges:%s %s / 10\n\n" \
+    "$C_BOLD" "$C_RESET" "$bar" "$solved" \
+    "$C_BOLD" "$C_RESET" "$C_YELLOW$C_BOLD" "$xp" "$C_RESET" \
+    "$C_BOLD" "$C_RESET" "$badge_count"
+
+  printf "  %-6s %-8s %-48s %s\n" "LAB" "STATUS" "TITLE" "XP"
+  printf "  %-6s %-8s %-48s %s\n" "------" "--------" "------------------------------------------------" "------"
+  local n key mark
+  for n in 1 2 3 4 5 6 7 8 boss; do
+    key="$(lab_key_from_num "$n")"
+    if is_lab_solved "$key"; then
+      mark="${C_GREEN}[DONE]${C_RESET}  "
+    else
+      mark="${C_DIM}[OPEN]${C_RESET}  "
+    fi
+    if [[ "$n" == "boss" ]]; then
+      local best="—"
+      [[ -s "$BOSS_BEST_FILE" ]] && best="$(head -n 1 "$BOSS_BEST_FILE")/100"
+      printf "  %-6s %s %-48s %s\n" "BOSS" "$mark" "$(lab_title boss)" "$best"
+    else
+      printf "  %-6s %s %-48s %s\n" "0$n" "$mark" "$(lab_title "$n")" "100 XP"
+    fi
+  done
+
+  if [[ -s "$BADGES_FILE" ]]; then
+    printf "\n  %sUnlocked Badges:%s\n" "$C_BOLD" "$C_RESET"
+    awk -F'\t' '{printf "    ★ %s (%s)\n", $2, $3}' "$BADGES_FILE"
+  fi
+
+  if [[ "$SHOW_HISTORY" == "1" && -s "$HISTORY_FILE" ]]; then
+    printf "\n  %sRecent History:%s\n" "$C_BOLD" "$C_RESET"
+    tail -n 10 "$HISTORY_FILE" | awk -F'\t' '{printf "    %s  %s\n", $1, $2}'
+  fi
+
+  printf "\n  %sStart any challenge:%s  cyberlab start 1   (or: cyberlab boss)\n" "$C_CYAN" "$C_RESET"
+  printf "  %sAll commands:%s         cyberlab help\n\n" "$C_DIM" "$C_RESET"
+}
+
+run_challenge_script() {
+  local action="$1"
+  local raw_lab="$2"
+  require_repo
+  ensure_state
+  local norm
+  norm="$(normalize_lab_num "$raw_lab")" || {
+    err "Unknown lab '$raw_lab'. Choose 1-8 or boss."
     exit 1
+  }
+  local cdir
+  cdir="$(challenge_dir_for "$norm")"
+  local script="$cdir/challenge.sh"
+  if [[ ! -f "$script" ]]; then
+    err "Missing challenge script: $script"
+    exit 1
+  fi
+  export CYBERLAB_REPO_ROOT="$REPO_ROOT"
+  export CYBERLAB_STATE_DIR CYBERLAB_WORKSPACE
+  bash "$script" "$action"
+}
+
+cmd_submit() {
+  local flag="${1:-}"
+  require_repo
+  ensure_state
+  if [[ -z "$flag" ]]; then
+    err "Usage: cyberlab submit 'FLAG{...}'"
+    exit 1
+  fi
+  local matched
+  if matched="$(match_submitted_flag "$flag")"; then
+    if [[ "$matched" == "boss" ]]; then
+      record_solve "boss" 0
+    else
+      record_solve "$matched" 100
+    fi
   else
-    warn "Cyber Foundations Lab is NOT running on port ${PORT}. Start it with: cyberlab"
+    fail "Incorrect flag: $flag"
+    printf "  Double-check exact spelling (including FLAG{...}) or run 'cyberlab verify <lab>'.\n"
     exit 1
   fi
 }
 
-cmd_cli() {
-  local lab_num="${1:-}"
-  local repo_root
-  repo_root="$(resolve_repo_root)" || {
-    err "Could not locate repository folder."
-    exit 1
-  }
-  local kc_dir="$repo_root/Day${DAY}/killercoda"
-  if [[ ! -d "$kc_dir" ]]; then
-    err "No companion CLI scripts found at $kc_dir"
+cmd_export() {
+  local fmt="${1:-json}"
+  require_repo
+  ensure_state
+  local xp solved badges_json="" labs_json="" first=1 n key status xp_val at
+  xp="$(total_xp)"
+  solved="$(solved_lab_count)"
+
+  if [[ "$fmt" == "json" ]]; then
+    local out="$CYBERLAB_WORKSPACE/progress.json"
+    for n in 1 2 3 4 5 6 7 8; do
+      key="lab0$n"
+      if is_lab_solved "$key"; then
+        status="true"
+        xp_val="$(awk -F'\t' -v k="$key" '$1==k {print $2; exit}' "$PROGRESS_FILE")"
+        at="$(awk -F'\t' -v k="$key" '$1==k {print $3; exit}' "$PROGRESS_FILE")"
+      else
+        status="false"; xp_val="0"; at=""
+      fi
+      [[ "$first" -eq 0 ]] && labs_json+=","
+      first=0
+      labs_json+="$(printf '\n    "%s": { "solved": %s, "xp": %s, "solvedAt": "%s" }' \
+        "$key" "$status" "$xp_val" "$(json_escape "$at")")"
+    done
+    first=1
+    while IFS=$'\t' read -r bid btitle _; do
+      [[ -z "$bid" ]] && continue
+      [[ "$first" -eq 0 ]] && badges_json+=", "
+      first=0
+      badges_json+="\"$(json_escape "$btitle")\""
+    done < "$BADGES_FILE"
+    local best="0"
+    [[ -s "$BOSS_BEST_FILE" ]] && best="$(head -n 1 "$BOSS_BEST_FILE")"
+    printf '{\n  "platform": "Cyber Foundations CTF (Day 1)",\n  "exportedAt": "%s",\n  "totalXp": %s,\n  "solvedLabs": %s,\n  "bossBestScore": %s,\n  "badges": [%s],\n  "labs": {%s\n  }\n}\n' \
+      "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$xp" "$solved" "$best" "$badges_json" "$labs_json" > "$out"
+    ok "Exported JSON to: $out"
+  elif [[ "$fmt" == "csv" ]]; then
+    local out="$CYBERLAB_WORKSPACE/progress.csv"
+    printf '%s,%s,%s,%s,%s\n' \
+      "$(csv_escape "Lab")" "$(csv_escape "Solved")" "$(csv_escape "XP")" \
+      "$(csv_escape "Title")" "$(csv_escape "Solved At")" > "$out"
+    for n in 1 2 3 4 5 6 7 8; do
+      key="lab0$n"
+      if is_lab_solved "$key"; then
+        status="Yes"
+        xp_val="$(awk -F'\t' -v k="$key" '$1==k {print $2; exit}' "$PROGRESS_FILE")"
+        at="$(awk -F'\t' -v k="$key" '$1==k {print $3; exit}' "$PROGRESS_FILE")"
+      else
+        status="No"; xp_val="0"; at=""
+      fi
+      printf '%s,%s,%s,%s,%s\n' \
+        "$(csv_escape "LAB-0$n")" "$(csv_escape "$status")" "$(csv_escape "$xp_val")" \
+        "$(csv_escape "$(lab_title "$n")")" "$(csv_escape "$at")" >> "$out"
+    done
+    ok "Exported CSV to: $out"
+  else
+    err "Unsupported export format '$fmt'. Use: json or csv"
     exit 1
   fi
-  case "$lab_num" in
-    01|1) run_cmd bash "$kc_dir/lab-01-permissions.sh" ;;
-    02|2) run_cmd bash "$kc_dir/lab-02-integrity.sh" ;;
-    03|3) run_cmd bash "$kc_dir/lab-03-availability.sh" ;;
-    "")
-      info "Available real-Linux companion scripts (safe /tmp sandboxes):"
-      printf "  cyberlab cli 01   -> File permissions (ls -l, cat, chmod 600)\n"
-      printf "  cyberlab cli 02   -> SHA-256 integrity checks\n"
-      printf "  cyberlab cli 03   -> Nginx & curl diagnostics\n"
+}
+
+cmd_docs() {
+  require_repo
+  local topic="${1:-index}"
+  local docs_dir="$REPO_ROOT/Day1/docs"
+  case "$topic" in
+    index|list)
+      info "Built-in terminal docs (Instructor guides stay separate in Day1/docs/instructor-guide/):"
+      printf "  cyberlab docs cheatsheet      Linux commands cheat sheet\n"
+      printf "  cyberlab docs glossary        Beginner cybersecurity glossary\n"
+      printf "  cyberlab docs faq             Frequently asked questions\n"
+      printf "  cyberlab docs troubleshooting Common fixes\n"
+      printf "  cyberlab docs 1..8            Quick guide for Lab 01-08\n"
+      ;;
+    cheatsheet|glossary|faq|troubleshooting)
+      cat "$docs_dir/${topic}.md"
+      ;;
+    1|2|3|4|5|6|7|8|01|02|03|04|05|06|07|08)
+      local n slug
+      n="$(normalize_lab_num "$topic")"
+      slug="$(lab_slug "$n")"
+      cat "$docs_dir/student-guide/lab-${slug}.md"
+      ;;
+    boss)
+      cat "$docs_dir/student-guide/final-assessment.md"
       ;;
     *)
-      err "Unknown CLI lab '$lab_num'. Choose 01, 02, or 03."
+      err "Unknown docs topic '$topic'. Run 'cyberlab docs' for the list."
       exit 1
       ;;
   esac
 }
 
-cmd_clean() {
-  info "Cleaning temporary /tmp/cyber-lab-* practice folders..."
-  run_cmd rm -rf /tmp/cyber-lab-01 /tmp/cyber-lab-02 /tmp/cyber-lab-03
-  ok "Done!"
+cmd_reset() {
+  require_repo
+  ensure_state
+  local target="${1:-}"
+  if [[ -z "$target" ]]; then
+    err "Usage: cyberlab reset <1-8|boss|all>"
+    exit 1
+  fi
+  if [[ "$target" == "all" ]]; then
+    if [[ "$AUTO_YES" != "1" && -t 0 ]]; then
+      printf "Reset ALL progress, XP, badges, and ~/cyber-ctf/ sandboxes? [y/N] "
+      local reply=""
+      read -r reply || true
+      case "$reply" in [Yy]|[Yy][Ee][Ss]) ;; *) info "Reset cancelled."; return 0 ;; esac
+    fi
+    rm -rf "$CYBERLAB_WORKSPACE" "$CYBERLAB_STATE_DIR"
+    ensure_state
+    ok "All progress and workspaces reset cleanly."
+    return 0
+  fi
+  local norm
+  norm="$(normalize_lab_num "$target")" || { err "Unknown lab '$target'."; exit 1; }
+  rm -rf "$(lab_ws_dir "$norm")"
+  ok "Reset sandbox for Lab $norm (earned XP and badges are preserved!)."
 }
 
 cmd_install_tool() {
   local src="${BASH_SOURCE[0]}"
-  local repo_root
-  repo_root="$(resolve_repo_root)" || {
+  local root
+  root="$(resolve_repo_root)" || {
     err "Run install-tool from inside the cyber-security-foundations repository."
     exit 1
   }
   local dest="$BIN_DIR/cyberlab"
   info "Installing cyberlab -> $dest"
-
   if [[ "$BIN_DIR" == "/usr/local/bin" || "$BIN_DIR" == "/bin" ]]; then
     if [[ "${EUID:-$(id -u)}" -eq 0 ]] || command -v sudo >/dev/null 2>&1; then
       as_root mkdir -p "$BIN_DIR"
       as_root install -m 0755 "$src" "$dest"
       if [[ "$DRY_RUN" != "1" ]]; then
         if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
-          printf 'REPO_ROOT="%s"\n' "$repo_root" > "$SYSTEM_CONF"
+          printf 'REPO_ROOT="%s"\n' "$root" > "$SYSTEM_CONF"
           chmod 0644 "$SYSTEM_CONF"
         else
-          printf 'REPO_ROOT="%s"\n' "$repo_root" | sudo tee "$SYSTEM_CONF" >/dev/null
+          printf 'REPO_ROOT="%s"\n' "$root" | sudo tee "$SYSTEM_CONF" >/dev/null
           sudo chmod 0644 "$SYSTEM_CONF"
         fi
-      else
-        printf "  %s[dry-run]%s write REPO_ROOT=\"%s\" -> %s\n" "$C_DIM" "$C_RESET" "$repo_root" "$SYSTEM_CONF"
       fi
-      ok "Installed globally! Students can run 'cyberlab' from anywhere (just like 'ls')."
+      ok "Installed! Run 'cyberlab' from any directory (just like 'ls')."
       return 0
     else
-      warn "No root/sudo access for $BIN_DIR — falling back to $HOME/.local/bin/cyberlab"
+      warn "No root/sudo for $BIN_DIR — falling back to $HOME/.local/bin/cyberlab"
       dest="$HOME/.local/bin/cyberlab"
     fi
   fi
-
   local dest_dir
   dest_dir="$(dirname "$dest")"
   run_cmd mkdir -p "$dest_dir"
   run_cmd install -m 0755 "$src" "$dest"
   if [[ "$DRY_RUN" != "1" ]]; then
     mkdir -p "$(dirname "$USER_CONF")"
-    printf 'REPO_ROOT="%s"\n' "$repo_root" > "$USER_CONF"
-  else
-    printf "  %s[dry-run]%s write REPO_ROOT=\"%s\" -> %s\n" "$C_DIM" "$C_RESET" "$repo_root" "$USER_CONF"
+    printf 'REPO_ROOT="%s"\n' "$root" > "$USER_CONF"
   fi
   ok "Installed to $dest"
   case ":$PATH:" in
     *":$dest_dir:"*) ok "$dest_dir is already on your PATH!" ;;
     *)
       warn "$dest_dir is not yet on your PATH."
-      printf "         Add this to ~/.bashrc:  export PATH=\"%s:\$PATH\"\n" "$dest_dir"
+      printf "         Add to ~/.bashrc:  export PATH=\"%s:\$PATH\"\n" "$dest_dir"
       ;;
   esac
 }
 
-# ---- Argument Parsing ----
-COMMAND="start"
-COMMAND_SET=0
-CLI_ARG=""
-PORT="$DEFAULT_PORT"
-DAY="$DEFAULT_DAY"
+# ---- Parse args ----
+COMMAND="status"
+ARG1=""
 BIN_DIR="$DEFAULT_BIN_DIR"
-DEV_MODE=0
-WITH_DOCKER=0
 WITH_NGINX=0
 AUTO_YES=0
 DRY_RUN=0
+SHOW_HISTORY=0
 
+POSITIONAL=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    start|check|setup|status|clean|install-tool|help|version)
-      COMMAND="$1"; COMMAND_SET=1; shift ;;
-    cli)
-      COMMAND="cli"; COMMAND_SET=1; shift
-      if [[ $# -gt 0 && "$1" != -* ]]; then
-        CLI_ARG="$1"; shift
-      fi
-      ;;
-    --day)
-      [[ $# -ge 2 ]] || { err "--day requires a number"; exit 1; }
-      DAY="$2"; shift 2 ;;
-    --port)
-      [[ $# -ge 2 ]] || { err "--port requires a number"; exit 1; }
-      PORT="$2"; shift 2 ;;
     --bin-dir)
       [[ $# -ge 2 ]] || { err "--bin-dir requires a path"; exit 1; }
       BIN_DIR="$2"; shift 2 ;;
-    --dev) DEV_MODE=1; shift ;;
-    --with-docker) WITH_DOCKER=1; shift ;;
     --with-nginx) WITH_NGINX=1; shift ;;
     -y|--yes) AUTO_YES=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
-    -h|--help) COMMAND="help"; COMMAND_SET=1; shift ;;
-    -v|--version) COMMAND="version"; COMMAND_SET=1; shift ;;
-    *)
-      if [[ "$COMMAND_SET" -eq 0 ]]; then
-        err "Unknown command: '$1'. Run 'cyberlab help' for usage."
-        exit 1
-      fi
-      err "Unknown option: '$1'. Run 'cyberlab help' for usage."
-      exit 1
-      ;;
+    -h|--help) COMMAND="help"; shift ;;
+    -v|--version) COMMAND="version"; shift ;;
+    *) POSITIONAL+=("$1"); shift ;;
   esac
 done
 
-validate_inputs
+if [[ "$COMMAND" != "help" && "$COMMAND" != "version" && "${#POSITIONAL[@]}" -gt 0 ]]; then
+  COMMAND="${POSITIONAL[0]}"
+  ARG1="${POSITIONAL[1]:-}"
+fi
 
 case "$COMMAND" in
-  start) banner; cmd_start ;;
-  check) banner; cmd_check ;;
-  setup) banner; cmd_setup ;;
-  status) cmd_status ;;
-  cli) cmd_cli "$CLI_ARG" ;;
-  clean) cmd_clean ;;
+  status)      cmd_status ;;
+  scoreboard)  SHOW_HISTORY=1; cmd_status ;;
+  check)       banner; cmd_check ;;
+  setup)       banner; cmd_setup ;;
+  start)       [[ -n "$ARG1" ]] || { err "Usage: cyberlab start <1-8|boss>"; exit 1; }; run_challenge_script start "$ARG1" ;;
+  brief)       [[ -n "$ARG1" ]] || { err "Usage: cyberlab brief <1-8|boss>"; exit 1; }; run_challenge_script brief "$ARG1" ;;
+  hint)        [[ -n "$ARG1" ]] || { err "Usage: cyberlab hint <1-8|boss>"; exit 1; }; run_challenge_script hint "$ARG1" ;;
+  answer)      [[ -n "$ARG1" ]] || { err "Usage: cyberlab answer <4|5|6|7|boss>"; exit 1; }; run_challenge_script answer "$ARG1" ;;
+  verify)      [[ -n "$ARG1" ]] || { err "Usage: cyberlab verify <1-8|boss>"; exit 1; }; run_challenge_script verify "$ARG1" ;;
+  boss)        run_challenge_script start boss ;;
+  submit)      cmd_submit "$ARG1" ;;
+  export)      cmd_export "$ARG1" ;;
+  docs)        cmd_docs "$ARG1" ;;
+  reset)       cmd_reset "$ARG1" ;;
   install-tool) banner; cmd_install_tool ;;
-  help) usage ;;
-  version) printf "cyberlab %s\n" "$VERSION" ;;
+  help)        usage ;;
+  version)     printf "cyberlab %s\n" "$CYBERLAB_VERSION" ;;
+  *) err "Unknown command '$COMMAND'. Run 'cyberlab help' for usage."; exit 1 ;;
 esac

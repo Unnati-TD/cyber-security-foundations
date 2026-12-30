@@ -7,46 +7,21 @@ on:
     branches: [main]
 
 jobs:
-  verify:
+  test-bash-ctf:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Day1
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: Day1/package-lock.json
+      - name: Check syntax with bash -n
+        run: |
+          bash -n install.sh scripts/cyberlab Day1/lib/common.sh Day1/tests/run-all.sh Day1/challenges/*/challenge.sh
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Run shellcheck (non-blocking warnings ok)
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -x -S error install.sh scripts/cyberlab Day1/lib/common.sh Day1/challenges/*/challenge.sh Day1/tests/run-all.sh
+          fi
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Unit & integration tests
-        run: npm test
-
-      - name: Production build
-        run: npm run build
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright E2E tests
-        run: npm run test:e2e
-
-      - name: Upload Playwright report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: Day1/playwright-report/
+      - name: Run full end-to-end CTF test suite
+        run: bash Day1/tests/run-all.sh
