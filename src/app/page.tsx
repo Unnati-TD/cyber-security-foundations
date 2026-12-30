@@ -249,50 +249,45 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="card-chunky overflow-x-auto p-4">
-          <div className="flex min-w-max items-center gap-2">
-            {LAB_CONFIGS.map((lab, idx) => {
+        <div className="card-chunky p-3.5 sm:p-4">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+            {LAB_CONFIGS.map((lab) => {
               const done = hydrated && labsState[lab.id]?.completed;
               return (
-                <div key={lab.id} className="flex items-center gap-2">
-                  <Link
-                    href={`/labs/${lab.id}`}
-                    className={cn(
-                      'flex flex-col items-center rounded-2xl border-2 px-3.5 py-2.5 text-center transition-transform hover:-translate-y-0.5',
-                      done
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                    )}
-                  >
-                    <span className="font-display flex items-center gap-1 text-xs font-extrabold">
-                      {done && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                      Lab {lab.number}
-                    </span>
-                    <span className="mt-0.5 text-[11px] font-semibold opacity-80">
-                      {lab.shortTitle}
-                    </span>
-                  </Link>
-                  {idx < LAB_CONFIGS.length - 1 && (
-                    <span className="h-0.5 w-3 rounded bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+                <Link
+                  key={lab.id}
+                  href={`/labs/${lab.id}`}
+                  className={cn(
+                    'flex flex-col items-center justify-center rounded-2xl border-2 px-2 py-2.5 text-center transition-transform hover:-translate-y-0.5',
+                    done
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   )}
-                </div>
+                >
+                  <span className="font-display flex items-center gap-1 text-xs font-extrabold">
+                    {done && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+                    Lab {lab.number}
+                  </span>
+                  <span className="mt-0.5 line-clamp-1 text-[10px] font-semibold opacity-80">
+                    {lab.topic.split(' ')[0]}
+                  </span>
+                </Link>
               );
             })}
-            <span className="h-0.5 w-3 rounded bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
             <Link
               href="/assessment"
               className={cn(
-                'flex flex-col items-center rounded-2xl border-2 px-4 py-2.5 text-center transition-transform hover:-translate-y-0.5',
+                'flex flex-col items-center justify-center rounded-2xl border-2 px-2 py-2.5 text-center transition-transform hover:-translate-y-0.5',
                 passedAssessment
                   ? 'border-emerald-400 bg-emerald-100 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950 dark:text-emerald-200'
                   : 'border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-400 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200'
               )}
             >
               <span className="font-display flex items-center gap-1 text-xs font-extrabold">
-                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <Trophy className="h-3 w-3" aria-hidden="true" />
                 Final
               </span>
-              <span className="mt-0.5 text-[11px] font-semibold opacity-80">Assessment</span>
+              <span className="mt-0.5 text-[10px] font-semibold opacity-80">Exam</span>
             </Link>
           </div>
         </div>

@@ -296,7 +296,7 @@ export function LabShell({
       </div>
 
       {/* Bottom Lab Navigation Bar */}
-      <div className="card-chunky sticky bottom-3 z-30 mt-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="card-chunky mt-5 flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 lg:sticky lg:bottom-3 lg:z-30 lg:shadow-lg">
         <Button
           variant="secondary"
           disabled={stepIndex === 0}

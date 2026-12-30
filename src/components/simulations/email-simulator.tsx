@@ -214,7 +214,7 @@ export function EmailSimulator({
           {/* Folder Rail */}
           <nav
             aria-label="Email folders"
-            className="flex gap-1 overflow-x-auto border-b-2 border-slate-200 bg-slate-50 p-2 lg:flex-col lg:border-r-2 lg:border-b-0 dark:border-slate-700 dark:bg-slate-900"
+            className="flex flex-wrap gap-1 border-b-2 border-slate-200 bg-slate-50 p-2 lg:flex-col lg:border-r-2 lg:border-b-0 dark:border-slate-700 dark:bg-slate-900"
           >
             {folders.map(({ id, label, icon: Icon, count }) => (
               <button
@@ -239,11 +239,11 @@ export function EmailSimulator({
             ))}
 
             {/* Quick All-5 Jumper so beginners never lose track of an email moved to Reported/Spam */}
-            <div className="hidden pt-3 lg:block">
+            <div className="w-full pt-2 lg:pt-3">
               <p className="px-2 text-[10px] font-bold tracking-wide text-slate-400 uppercase">
                 All 5 Case Emails
               </p>
-              <div className="mt-1 space-y-1">
+              <div className="mt-1 flex flex-wrap gap-1 lg:flex-col lg:space-y-1">
                 {sessionEmails.map((em, i) => {
                   const d = state.decisions[em.id];
                   return (

@@ -189,6 +189,7 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-server-room"
               >
+                <rect x="690" y="96" width="156" height="206" fill="transparent" />
                 <rect x="698" y="96" width="144" height="176" rx="8" fill="#1E293B" stroke="#475569" strokeWidth="5" />
                 <rect x="708" y="106" width="124" height="24" rx="4" fill="#DC2626" />
                 <text x="770" y="122" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800" fontFamily="Nunito, sans-serif">
@@ -222,13 +223,17 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-unlocked-pc"
               >
+                <rect x="74" y="206" width="112" height="90" fill="transparent" />
                 <rect x="78" y="210" width="106" height="68" rx="6" fill="#0F172A" />
                 <rect x="85" y="217" width="92" height="54" rx="3" fill="#60A5FA" />
                 <rect x="92" y="226" width="52" height="7" rx="2" fill="#EFF6FF" />
                 <rect x="92" y="238" width="66" height="5" rx="2" fill="#DBEAFE" />
                 <rect x="92" y="248" width="44" height="5" rx="2" fill="#DBEAFE" />
-                <text x="131" y="264" textAnchor="middle" fill="#0F172A" fontSize="8" fontWeight="800">
-                  LOGGED IN · EMAIL OPEN
+                <text x="131" y="258" textAnchor="middle" fill="#0F172A" fontSize="6.5" fontWeight="800">
+                  LOGGED IN
+                </text>
+                <text x="131" y="266" textAnchor="middle" fill="#0F172A" fontSize="6.2" fontWeight="700">
+                  EMAIL OPEN
                 </text>
                 <rect x="122" y="278" width="18" height="14" fill="#475569" />
                 <rect x="108" y="288" width="46" height="4" rx="2" fill="#64748B" />
@@ -240,6 +245,7 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-sticky-note"
               >
+                <rect x="168" y="200" width="56" height="54" fill="transparent" />
                 <rect x="172" y="206" width="48" height="44" rx="3" fill="#FDE047" stroke="#EAB308" strokeWidth="2" transform="rotate(6 196 228)" />
                 <text x="196" y="224" textAnchor="middle" fill="#713F12" fontSize="7.5" fontWeight="800" transform="rotate(6 196 228)">
                   PASS:
@@ -264,6 +270,7 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-confidential-docs"
               >
+                <rect x="346" y="274" width="90" height="40" fill="transparent" />
                 <rect x="352" y="282" width="66" height="26" rx="3" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="2" transform="rotate(-5 385 295)" />
                 <rect x="366" y="278" width="66" height="26" rx="3" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="2" transform="rotate(4 399 291)" />
                 <text x="399" y="294" textAnchor="middle" fill="#DC2626" fontSize="7.5" fontWeight="800" transform="rotate(4 399 291)">
@@ -280,6 +287,7 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-unknown-usb"
               >
+                <rect x="252" y="380" width="72" height="42" fill="transparent" />
                 <ellipse cx="286" cy="410" rx="28" ry="8" fill="#0F172A" opacity="0.12" />
                 <g transform="rotate(-18 284 402)">
                   <rect x="260" y="394" width="38" height="16" rx="4" fill="#EF4444" stroke="#991B1B" strokeWidth="2" />
@@ -296,6 +304,7 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-sharing-password"
               >
+                <rect x="474" y="100" width="162" height="156" fill="transparent" />
                 {/* Speech bubble */}
                 <rect x="478" y="102" width="154" height="44" rx="14" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="3" />
                 <text x="555" y="121" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="800" fontFamily="Inter, sans-serif">
@@ -315,16 +324,21 @@ export function InteractiveOffice({
               {/* Lounge Table + Unattended Unlocked Laptop (Mistake #7) */}
               <ellipse cx="552" cy="368" rx="68" ry="18" fill="#D97706" />
               <rect x="544" y="378" width="16" height="42" fill="#92400E" />
+              {/* Unattended Unlocked Laptop (Mistake #7) */}
               <g
                 onClick={() => onFindRisk('unattended-laptop')}
                 className="cursor-pointer"
                 data-testid="risk-unattended-laptop"
               >
+                <rect x="506" y="310" width="92" height="60" fill="transparent" />
                 <polygon points="518,354 584,354 594,366 508,366" fill="#94A3B8" stroke="#475569" strokeWidth="2" />
                 <rect x="520" y="314" width="64" height="42" rx="4" fill="#1E293B" />
                 <rect x="525" y="319" width="54" height="32" rx="2" fill="#38BDF8" />
-                <text x="552" y="338" textAnchor="middle" fill="#0F172A" fontSize="6.8" fontWeight="800">
-                  OPEN · NO OWNER
+                <text x="552" y="333" textAnchor="middle" fill="#0F172A" fontSize="6.5" fontWeight="800">
+                  OPEN
+                </text>
+                <text x="552" y="342" textAnchor="middle" fill="#0F172A" fontSize="6.2" fontWeight="700">
+                  NO OWNER
                 </text>
               </g>
 
@@ -334,6 +348,7 @@ export function InteractiveOffice({
                 className="cursor-pointer"
                 data-testid="risk-unauthorized-visitor"
               >
+                <rect x="630" y="216" width="66" height="176" fill="transparent" />
                 <circle cx="662" cy="252" r="17" fill="#FDE68A" stroke="#78350F" strokeWidth="1.5" />
                 <path d="M642 296 Q662 272 682 296 L682 356 L642 356 Z" fill="#DC2626" />
                 <rect x="646" y="356" width="12" height="32" rx="4" fill="#334155" />
