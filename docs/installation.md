@@ -10,8 +10,8 @@ Cyber Foundations Lab has zero external database, zero Firebase dependency, and 
 ## Local Development
 
 ```bash
-git clone https://github.com/<your-username>/cyber-foundations-lab.git
-cd cyber-foundations-lab
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
 npm ci
 npm run dev
 ```

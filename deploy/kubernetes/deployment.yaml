@@ -22,7 +22,7 @@ spec:
         fsGroup: 1001
       containers:
         - name: web
-          image: ghcr.io/<your-org>/cyber-foundations-lab:1.0.0
+          image: ghcr.io/unnati-td/cyber-security-foundations:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
