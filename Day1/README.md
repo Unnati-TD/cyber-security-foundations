@@ -38,6 +38,17 @@ Day1/
 └── tests/run-all.sh                       # End-to-end automated Bash test suite
 ```
 
+## Optional Visual Docker Simulation (Standalone)
+
+For an interactive browser-based **Phishing &rarr; Ransomware &rarr; 3-2-1 Recovery** demo (leaving the base machine 100% shell-only):
+
+```bash
+cd Day1/phish-ransomware-sim
+CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" docker compose up -d --build
+```
+
+Open **http://localhost:8080** — see [`Day1/phish-ransomware-sim/README.md`](phish-ransomware-sim/README.md).
+
 ## Safety Guarantees
 
 - Zero real malware or destructive commands.

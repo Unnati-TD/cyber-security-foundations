@@ -1,0 +1,20 @@
+services:
+  phish-ransomware-sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cyber-foundations-phish-ransomware:local
+    container_name: phish-ransomware-sim
+    ports:
+      - "${SIM_PORT:-8080}:8080"
+    environment:
+      CYBERLAB_SEED: "${CYBERLAB_SEED:-}"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

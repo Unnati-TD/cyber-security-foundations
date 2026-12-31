@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phishing to Ransomware Simulation — Cyber Foundations Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js" defer></script>
+  <script src="sha256.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">Phishing &rarr; Ransomware Simulation</div>
+          <div class="brand-sub">Cyber Foundations Lab · Day 1 Docker GUI</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill pill-safe" title="Zero real files or encryption">HARMLESS SIMULATION</span>
+        <button type="button" id="theme-toggle" class="btn btn-secondary btn-sm" aria-label="Toggle dark mode">Dark Mode</button>
+        <button type="button" id="reset-btn" class="btn btn-secondary btn-sm">Reset</button>
+      </div>
+    </div>
+
+    <div class="stepper" role="list" aria-label="Simulation stages">
+      <div class="step active" data-step="1" role="listitem"><span>1</span> Inbox</div>
+      <div class="step" data-step="2" role="listitem"><span>2</span> Outbreak</div>
+      <div class="step" data-step="3" role="listitem"><span>3</span> Trace &amp; Contain</div>
+      <div class="step" data-step="4" role="listitem"><span>4</span> Backup Recovery</div>
+      <div class="step" data-step="5" role="listitem"><span>5</span> Flag</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STAGE 1: INBOX -->
+    <section id="stage-1" class="stage active" aria-labelledby="s1-title">
+      <div class="card intro-bar">
+        <div>
+          <h1 id="s1-title">Stage 1: Two Emails Arrived in Your Inbox</h1>
+          <p class="muted">Read both messages carefully. Expand <strong>Sender Details</strong>, preview links safely, and inspect the suspicious attachment — or trigger the harmless simulation to see what happens when someone clicks blindly.</p>
+        </div>
+      </div>
+
+      <div class="mail-grid">
+        <aside class="card mail-list" aria-label="Inbox messages">
+          <div class="mail-list-head">Inbox (2)</div>
+          <button type="button" class="mail-row selected" data-mail="phish">
+            <div class="mail-row-top">
+              <strong>Global Billing Dept</strong>
+              <span class="mail-time">10:12 AM</span>
+            </div>
+            <div class="mail-subj">URGENT: Overdue Invoice #INV-88421</div>
+            <div class="mail-snip">Rs. 24,999 due TODAY. Open attachment immediately...</div>
+            <span class="badge badge-warn">Attachment: .pdf.exe</span>
+          </button>
+
+          <button type="button" class="mail-row" data-mail="legit">
+            <div class="mail-row-top">
+              <strong>Meera Nair (Team Lead)</strong>
+              <span class="mail-time">09:40 AM</span>
+            </div>
+            <div class="mail-subj">Weekly Project Check-in — Wed 3:00 PM</div>
+            <div class="mail-snip">Sharing our regular Wednesday meeting agenda...</div>
+            <span class="badge badge-ok">SPF: PASS</span>
+          </button>
+        </aside>
+
+        <article class="card mail-pane" id="mail-pane">
+          <!-- Populated cleanly by app.js -->
+        </article>
+      </div>
+    </section>
+
+    <!-- STAGE 2: HARMLESS OUTBREAK -->
+    <section id="stage-2" class="stage" aria-labelledby="s2-title">
+      <div class="alert-banner">
+        <div class="alert-icon" aria-hidden="true">!</div>
+        <div>
+          <h1 id="s2-title">Stage 2: Simulated Ransomware Outbreak!</h1>
+          <p><strong>[HARMLESS SIMULATION ONLY]</strong> This is what happens in seconds when a coworker opens a disguised <code>.pdf.exe</code> attachment. Zero real files on your computer were touched.</p>
+        </div>
+      </div>
+
+      <div class="outbreak-grid">
+        <div class="card">
+          <h2>Simulated Attack Timeline</h2>
+          <ol id="attack-timeline" class="timeline"></ol>
+        </div>
+
+        <div class="card ransom-note-card">
+          <div class="ransom-head">
+            <span class="pill pill-danger">DEMO RANSOM NOTE</span>
+            <span id="fake-timer" class="mono timer">47:59:59</span>
+          </div>
+          <h3>YOUR PRACTICE FILES LOOK LOCKED</h3>
+          <p>In a real attack, criminals demand money and threaten to destroy your data. <strong>NEVER pay a ransom</strong> — paying does not guarantee safe recovery and funds further attacks.</p>
+          <div class="file-grid compact" id="outbreak-files"></div>
+          <div class="btn-row">
+            <button type="button" id="go-contain-btn" class="btn btn-primary btn-lg" disabled>Never Pay — Start Safe Recovery &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: TRACE & CONTAIN -->
+    <section id="stage-3" class="stage" aria-labelledby="s3-title">
+      <div class="card">
+        <h1 id="s3-title">Stage 3: Trace the Entry Point &amp; Contain the Spread</h1>
+        <p class="muted">Before restoring any backup, confirm <strong>how</strong> the threat got in and isolate the simulated computer from the network.</p>
+
+        <div class="two-col">
+          <div class="sub-card">
+            <h3>A. Quick IOC Check (How Did It Enter?)</h3>
+            <label class="field">
+              <span>1. Which domain sent the phishing email?</span>
+              <select id="ioc-domain">
+                <option value="">Choose sender domain…</option>
+                <option value="brightdesk.example">brightdesk.example</option>
+                <option value="billing-docs-pay.example">billing-docs-pay.example</option>
+                <option value="college.example">college.example</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>2. Which attachment trick disguised the malware?</span>
+              <select id="ioc-ext">
+                <option value="">Choose file extension…</option>
+                <option value=".pdf">.pdf (normal document)</option>
+                <option value=".txt">.txt (plain text note)</option>
+                <option value=".pdf.exe">.pdf.exe (double extension)</option>
+              </select>
+            </label>
+            <p class="mono small muted" id="ioc-hash-note"></p>
+            <button type="button" id="check-ioc-btn" class="btn btn-primary btn-sm">Verify IOCs</button>
+            <div id="ioc-feedback" class="feedback" aria-live="polite"></div>
+          </div>
+
+          <div class="sub-card">
+            <h3>B. Containment &amp; IT Cleanup</h3>
+            <div class="status-row">
+              <span>Virtual Network:</span>
+              <span id="net-badge" class="badge badge-danger">CONNECTED (Spreading!)</span>
+            </div>
+            <div class="net-pulse-wrap" id="net-pulse-wrap">
+              <div class="net-node">Laptop</div>
+              <div class="net-line"><span class="net-dot" id="net-dot"></span></div>
+              <div class="net-node">Shared Drive</div>
+            </div>
+            <div class="btn-stack">
+              <button type="button" id="disconnect-btn" class="btn btn-danger" disabled>1. Disconnect Virtual Network</button>
+              <button type="button" id="report-it-btn" class="btn btn-primary" disabled>2. Report Incident to IT</button>
+            </div>
+            <div id="contain-feedback" class="feedback" aria-live="polite"></div>
+            <button type="button" id="go-recover-btn" class="btn btn-success btn-lg" disabled>Proceed to Clean Backup Recovery &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: BACKUP RECOVERY -->
+    <section id="stage-4" class="stage" aria-labelledby="s4-title">
+      <div class="card">
+        <h1 id="s4-title">Stage 4: Verify Clean Backup &amp; Restore Files</h1>
+        <p class="muted">IT confirmed the virtual machine is clean! Verify your offline backup SHA-256 checksums, restore all 4 files into <code>Recovered/</code>, and open each file to confirm it reads cleanly.</p>
+
+        <div class="two-col">
+          <div class="sub-card danger-tint">
+            <h3>Documents/ (Affected)</h3>
+            <div id="locked-list" class="file-list"></div>
+          </div>
+
+          <div class="sub-card ok-tint">
+            <div class="row-between">
+              <h3>Offline CleanBackup/</h3>
+              <span id="backup-badge" class="badge badge-neutral">Unverified</span>
+            </div>
+            <div id="backup-list" class="file-list"></div>
+            <div class="btn-row">
+              <button type="button" id="verify-backup-btn" class="btn btn-primary btn-sm">1. Verify Backup SHA-256</button>
+              <button type="button" id="restore-btn" class="btn btn-success btn-sm" disabled>2. Restore to Recovered/</button>
+            </div>
+            <div class="progress-wrap">
+              <div id="restore-bar" class="progress-bar"></div>
+            </div>
+            <div id="restore-pct" class="small muted">0% restored</div>
+          </div>
+        </div>
+
+        <div id="recovered-panel" class="sub-card hidden">
+          <div class="row-between">
+            <h3>Recovered/ — Click All 4 Files to Verify Readability</h3>
+            <span id="opened-count" class="badge badge-neutral">0 / 4 opened</span>
+          </div>
+          <div id="recovered-list" class="file-grid"></div>
+          <div id="file-preview" class="preview-box hidden"></div>
+        </div>
+
+        <div class="rule-321">
+          <div><strong>3</strong><span>Copies of important data</span></div>
+          <div><strong>2</strong><span>Different storage types</span></div>
+          <div><strong>1</strong><span>Offline or offsite copy</span></div>
+        </div>
+
+        <div class="btn-row right">
+          <button type="button" id="go-flag-btn" class="btn btn-success btn-lg" disabled>Complete Recovery &amp; Get Flag &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 5: VICTORY & FLAG -->
+    <section id="stage-5" class="stage" aria-labelledby="s5-title">
+      <div class="card victory-card">
+        <div class="victory-icon" aria-hidden="true">&#10003;</div>
+        <h1 id="s5-title">Incident Resolved! Zero Ransom Paid.</h1>
+        <p class="muted">You traced the phishing entry point, stopped lateral spread, verified SHA-256 backups, and restored all 4 virtual files safely.</p>
+
+        <div class="flag-box">
+          <div class="flag-label">YOUR UNIQUE CTF FLAG (Lab 09 Bridge)</div>
+          <div id="flag-value" class="mono flag-value">FLAG{lab09-..........}</div>
+          <div class="btn-row center">
+            <button type="button" id="copy-flag-btn" class="btn btn-primary">Copy Flag</button>
+          </div>
+          <p id="seed-note" class="small muted"></p>
+        </div>
+
+        <div class="chain-summary">
+          <span>Phishing Email</span> &rarr;
+          <span>Fake <code>.pdf.exe</code></span> &rarr;
+          <span>Simulated Lock</span> &rarr;
+          <span>IOC Trace</span> &rarr;
+          <span>Disconnect &amp; IT</span> &rarr;
+          <span>3-2-1 Restore</span>
+        </div>
+
+        <div class="btn-row center">
+          <button type="button" id="replay-btn" class="btn btn-secondary">Reset &amp; Replay Simulation</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Harmless offline educational simulation · Reserved <code>.example</code> domains &amp; RFC 5737 TEST-NET IPs (<code>203.0.113.42</code>) · No real files or encryption.
+  </footer>
+</body>
+</html>

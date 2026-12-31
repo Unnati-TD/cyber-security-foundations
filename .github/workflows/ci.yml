@@ -25,3 +25,6 @@ jobs:
 
       - name: Run full end-to-end CTF test suite
         run: bash Day1/tests/run-all.sh
+
+      - name: Verify standalone Phishing -> Ransomware Docker GUI simulation
+        run: bash Day1/phish-ransomware-sim/tests/verify-sim.sh

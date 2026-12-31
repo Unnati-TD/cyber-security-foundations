@@ -86,6 +86,19 @@ cyberlab submit 'FLAG{...}'  # claim 100 XP & unlock badges!
 
 ---
 
+## Standalone Docker GUI Simulation (Phishing &rarr; Ransomware)
+
+Want a visual browser demo of the full **Phishing Email &rarr; Fake `.pdf.exe` &rarr; Simulated Ransomware &rarr; 3-2-1 Backup Recovery** attack chain without putting any GUI on the base Linux machine?
+
+```bash
+cd Day1/phish-ransomware-sim
+CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" docker compose up -d --build
+```
+
+Open **http://localhost:8080** — see [`Day1/phish-ransomware-sim/README.md`](Day1/phish-ransomware-sim/README.md) (`nginx:alpine`, ~50 MB, 100% offline, harmless placeholders only).
+
+---
+
 ## Run Automated Tests
 
 ```bash
