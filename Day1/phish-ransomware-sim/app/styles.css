@@ -288,9 +288,23 @@ body {
 .chain-summary span { padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--muted-bg); border: 1.5px solid var(--border); }
 
 .footer {
-  text-align: center; padding: 1rem; font-size: 0.78rem; color: var(--ink-muted);
+  text-align: center; padding: 1.1rem 1rem; font-size: 0.78rem; color: var(--ink-muted);
   border-top: 2px solid var(--border); background: var(--surface);
 }
+.footer-note { margin: 0.65rem 0 0; }
+
+.logo-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px;
+  padding: 0.32rem 0.65rem;
+}
+.logo-chip img { height: 34px; width: auto; display: block; object-fit: contain; }
+.logo-chip-header { padding: 0.22rem 0.45rem; }
+.logo-img-header { height: 36px !important; width: auto; display: block; object-fit: contain; }
+.partner-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem;
+}
+.victory-logos { margin: 1rem 0 0.5rem; }
 
 /* Dramatic Blackout Overlay (strictly escapable, zero real device lock) */
 .blackout {

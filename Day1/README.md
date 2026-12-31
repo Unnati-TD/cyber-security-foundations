@@ -1,3 +1,13 @@
+<div align="center">
+  <img src="../assets/logos/hack-to-protect.png" alt="Hack to Protect — Free Ethical Hacking Bootcamp" height="90" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="../assets/logos/unnati.png" alt="Unnati Development & Training Centre Pvt Ltd" height="64" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="../assets/logos/indian-opensource-community.png" alt="Indian OpenSource Community" height="64" />
+</div>
+
+<br />
+
 # Day 1 — Cyber Security Foundations (Shell-Only CTF)
 
 Pure-Bash, terminal-first CTF covering the **CIA Triad**, **Threats & Risks**, **Malware**, **Phishing Headers**, **Ransomware Recovery**, and the **Final Boss Assessment**.

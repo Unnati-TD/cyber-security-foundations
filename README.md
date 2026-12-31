@@ -1,10 +1,27 @@
 <div align="center">
 
+<img src="assets/logos/hack-to-protect.png" alt="Hack to Protect — Free Ethical Hacking Bootcamp" width="340" />
+
 # 🛡️ Cyber Security Foundations — Shell-Only CTF
 
 ### **Learn Cybersecurity by Doing. Pure Terminal. Zero GUI.**
 
 A lightweight, **100% pure-Bash** Capture The Flag (CTF) training platform built for Killercoda, Ubuntu, Debian, and any classroom Linux machine. **No Node.js. No Python. No Docker. No Browser needed.**
+
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="50%" bgcolor="#ffffff">
+      <sub><strong>In Association With</strong></sub><br />
+      <img src="assets/logos/unnati.png" alt="Unnati Development & Training Centre Pvt Ltd" height="62" />
+    </td>
+    <td align="center" width="50%" bgcolor="#ffffff">
+      <sub><strong>Community Partner</strong></sub><br />
+      <img src="assets/logos/indian-opensource-community.png" alt="Indian OpenSource Community" height="62" />
+    </td>
+  </tr>
+</table>
 
 <br />
 

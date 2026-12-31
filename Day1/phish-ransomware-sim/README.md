@@ -1,3 +1,13 @@
+<div align="center">
+  <img src="app/assets/hack-to-protect.png" alt="Hack to Protect — Free Ethical Hacking Bootcamp" height="84" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="app/assets/unnati.png" alt="Unnati Development & Training Centre Pvt Ltd" height="58" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="app/assets/indian-opensource-community.png" alt="Indian OpenSource Community" height="58" />
+</div>
+
+<br />
+
 # Phishing &rarr; Ransomware GUI Simulation (Standalone Docker Container)
 
 A lightweight (~50 MB `nginx:alpine`), **100% offline** visual browser simulation demonstrating the complete **Phishing Email &rarr; Fake `.pdf.exe` Attachment &rarr; Simulated Ransomware Outbreak &rarr; IOC Trace &amp; Containment &rarr; Clean 3-2-1 Backup Recovery** chain.
