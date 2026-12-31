@@ -46,6 +46,16 @@
     }
   };
 
+  var RANDOM_THREATS = [
+    "WARNING: Backup check triggered — threatening to delete resume.pdf.locked first!",
+    "ALERT: Deleting photo.jpg.locked unless 500 FAKE-COINS arrive (simulated demand)!",
+    "THREAT: Attempting spread to Shared Drive \\\\OFFICE\\PUBLIC (simulated)...",
+    "NOTICE: Fake ransom demand raised to 750 FAKE-COINS for stalling!",
+    "ALERT: Preparing simulated wipe of marksheet.pdf.locked and project.txt.locked!",
+    "WARNING: Unplugging Wi-Fi stops network spread — paying NEVER guarantees keys!",
+    "THREAT: Simulated leak timer armed against 203.0.113.42 (TEST-NET-3)!"
+  ];
+
   var state = {
     stage: 1,
     selectedMail: "phish",
@@ -58,6 +68,11 @@
     restored: false,
     openedIds: {},
     timerHandle: null,
+    threatHandle: null,
+    uploadHandle: null,
+    uploadPct: 0,
+    threatIdx: 0,
+    blackoutHandles: [],
     timerSeconds: 47 * 3600 + 59 * 60 + 59
   };
 
@@ -250,56 +265,125 @@
     }
   }
 
+  function stopBlackoutTimers() {
+    state.blackoutHandles.forEach(function (h) { window.clearTimeout(h); });
+    state.blackoutHandles = [];
+    if (state.threatHandle) { window.clearInterval(state.threatHandle); state.threatHandle = null; }
+    if (state.uploadHandle) { window.clearInterval(state.uploadHandle); state.uploadHandle = null; }
+  }
+
+  function closeBlackout(goToStage) {
+    stopBlackoutTimers();
+    var ov = el("blackout-overlay");
+    ov.classList.add("hidden");
+    ov.classList.remove("takeover");
+    el("bo-pay-lesson").classList.add("hidden");
+    if (typeof goToStage === "number") {
+      setStage(goToStage);
+    }
+  }
+
+  function formatTimer(secs) {
+    var h = String(Math.floor(secs / 3600)).padStart(2, "0");
+    var m = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
+    var s = String(secs % 60).padStart(2, "0");
+    return h + ":" + m + ":" + s;
+  }
+
+  function pushRandomThreat() {
+    var pick = RANDOM_THREATS[Math.floor(Math.random() * RANDOM_THREATS.length)];
+    el("bo-threat-text").textContent = pick;
+    var line = document.createElement("div");
+    line.textContent = "[" + new Date().toLocaleTimeString() + "] " + pick;
+    var log = el("bo-threat-log");
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function startOutbreak() {
+    stopBlackoutTimers();
     setStage(2);
+
+    // Populate Stage 2 backdrop immediately so exiting blackout shows the locked scene cleanly
     var timeline = el("attack-timeline");
     var fileBox = el("outbreak-files");
     timeline.textContent = "";
     fileBox.textContent = "";
-    el("go-contain-btn").disabled = true;
-
     FILES.forEach(function (f) {
       var card = document.createElement("div");
-      card.className = "file-item";
+      card.className = "file-item locked";
       card.id = "ob-" + f.id;
-      card.innerHTML = "<span class='mono'>" + f.name + "</span><span class='badge badge-ok'>Clean</span>";
+      card.innerHTML = "<span class='mono'>" + f.name + ".locked</span><span class='badge badge-danger'>LOCKED</span>";
       fileBox.appendChild(card);
     });
+    [
+      { text: "00:00 — Coworker opened Invoice_88421.pdf.exe (simulated loader).", hit: false },
+      { text: "00:01 — Dropped harmless marker file: invoice_loader.sim", hit: false },
+      { text: "00:02 — Simulated outbound alert logged to 203.0.113.42 (TEST-NET).", hit: true },
+      { text: "00:03 — 4 practice files renamed to .locked with [SIMULATED_LOCKED] placeholder!", hit: true }
+    ].forEach(function (ev) {
+      var li = document.createElement("li");
+      li.textContent = ev.text;
+      if (ev.hit) li.className = "hit";
+      timeline.appendChild(li);
+    });
+    el("go-contain-btn").disabled = false;
 
-    var events = [
-      { delay: 250, text: "00:00 — Coworker opened Invoice_88421.pdf.exe (simulated loader).", hit: false },
-      { delay: 750, text: "00:01 — Dropped harmless marker file: invoice_loader.sim", hit: false },
-      { delay: 1250, text: "00:02 — Simulated outbound alert logged to 203.0.113.42 (TEST-NET).", hit: true },
-      { delay: 1750, text: "00:03 — 4 practice files renamed to .locked with [SIMULATED_LOCKED] placeholder!", hit: true }
+    // Show dramatic blackout takeover overlay
+    var ov = el("blackout-overlay");
+    ov.classList.remove("hidden", "takeover");
+    el("bo-console-phase").classList.remove("hidden");
+    el("bo-ransom-phase").classList.add("hidden");
+    el("bo-pay-lesson").classList.add("hidden");
+    el("bo-log").textContent = "";
+    el("bo-threat-log").textContent = "";
+    state.uploadPct = 0;
+    el("bo-upload-pct").textContent = "0%";
+    el("bo-upload-bar").style.width = "0%";
+
+    var bootLines = [
+      { d: 180, cls: "", txt: "> Executing Invoice_88421.pdf.exe ..." },
+      { d: 520, cls: "bo-ok", txt: "> [!] Warning: disguised executable detected (double extension)" },
+      { d: 900, cls: "bo-ok", txt: "> [!] Writing marker: invoice_loader.sim" },
+      { d: 1280, cls: "bo-hit", txt: "> [!] Connecting to 203.0.113.42 (RFC 5737 TEST-NET simulation)..." },
+      { d: 1620, cls: "bo-hit", txt: "> [!] resume.pdf -> resume.pdf.locked [SIMULATED_LOCKED]" },
+      { d: 1840, cls: "bo-hit", txt: "> [!] photo.jpg -> photo.jpg.locked [SIMULATED_LOCKED]" },
+      { d: 2050, cls: "bo-hit", txt: "> [!] project.txt -> project.txt.locked [SIMULATED_LOCKED]" },
+      { d: 2260, cls: "bo-hit", txt: "> [!] marksheet.pdf -> marksheet.pdf.locked [SIMULATED_LOCKED]" }
     ];
 
-    events.forEach(function (ev, idx) {
-      window.setTimeout(function () {
-        var li = document.createElement("li");
-        li.textContent = ev.text;
-        if (ev.hit) li.className = "hit";
-        timeline.appendChild(li);
-        if (idx === events.length - 1) {
-          FILES.forEach(function (f) {
-            var c = el("ob-" + f.id);
-            if (c) {
-              c.className = "file-item locked";
-              c.innerHTML = "<span class='mono'>" + f.name + ".locked</span><span class='badge badge-danger'>LOCKED</span>";
-            }
-          });
-          el("go-contain-btn").disabled = false;
-        }
-      }, ev.delay);
+    bootLines.forEach(function (item) {
+      state.blackoutHandles.push(window.setTimeout(function () {
+        var row = document.createElement("div");
+        if (item.cls) row.className = item.cls;
+        row.textContent = item.txt;
+        el("bo-log").appendChild(row);
+      }, item.d));
     });
+
+    // Switch to full crimson ransom threat screen
+    state.blackoutHandles.push(window.setTimeout(function () {
+      ov.classList.add("takeover");
+      el("bo-console-phase").classList.add("hidden");
+      el("bo-ransom-phase").classList.remove("hidden");
+      pushRandomThreat();
+      state.threatHandle = window.setInterval(pushRandomThreat, 2600);
+      state.uploadHandle = window.setInterval(function () {
+        state.uploadPct = Math.min(94, state.uploadPct + 4 + Math.floor(Math.random() * 6));
+        el("bo-upload-pct").textContent = state.uploadPct + "%";
+        el("bo-upload-bar").style.width = state.uploadPct + "%";
+      }, 900);
+    }, 2650));
 
     if (state.timerHandle) window.clearInterval(state.timerHandle);
     state.timerSeconds = 47 * 3600 + 59 * 60 + 59;
+    el("fake-timer").textContent = formatTimer(state.timerSeconds);
+    el("bo-timer").textContent = formatTimer(state.timerSeconds);
     state.timerHandle = window.setInterval(function () {
       if (state.timerSeconds > 0) state.timerSeconds -= 1;
-      var h = String(Math.floor(state.timerSeconds / 3600)).padStart(2, "0");
-      var m = String(Math.floor((state.timerSeconds % 3600) / 60)).padStart(2, "0");
-      var s = String(state.timerSeconds % 60).padStart(2, "0");
-      el("fake-timer").textContent = h + ":" + m + ":" + s;
+      var formatted = formatTimer(state.timerSeconds);
+      el("fake-timer").textContent = formatted;
+      el("bo-timer").textContent = formatted;
     }, 1000);
   }
 
@@ -354,6 +438,7 @@
 
   function resetAll() {
     if (state.timerHandle) window.clearInterval(state.timerHandle);
+    closeBlackout();
     state.selectedMail = "phish";
     state.headersOpen = false;
     state.inspected = false;
@@ -496,6 +581,19 @@
 
     el("reset-btn").addEventListener("click", resetAll);
     el("replay-btn").addEventListener("click", resetAll);
+
+    // Blackout overlay controls (always escapable)
+    el("bo-escape-btn").addEventListener("click", function () { closeBlackout(2); });
+    el("bo-recover-btn").addEventListener("click", function () { closeBlackout(3); });
+    el("bo-pay-trap-btn").addEventListener("click", function () {
+      el("bo-pay-lesson").classList.remove("hidden");
+      pushRandomThreat();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !el("blackout-overlay").classList.contains("hidden")) {
+        closeBlackout(2);
+      }
+    });
 
     renderMail();
     renderRecoveryLists();

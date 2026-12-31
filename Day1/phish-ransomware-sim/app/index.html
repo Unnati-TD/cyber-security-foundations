@@ -251,5 +251,57 @@
   <footer class="footer">
     Harmless offline educational simulation · Reserved <code>.example</code> domains &amp; RFC 5737 TEST-NET IPs (<code>203.0.113.42</code>) · No real files or encryption.
   </footer>
+
+  <!-- DRAMATIC FULLSCREEN BLACKOUT OVERLAY (harmless, ESC or button exits anytime) -->
+  <div id="blackout-overlay" class="blackout hidden" role="dialog" aria-modal="true" aria-labelledby="bo-title">
+    <div class="blackout-top-bar">
+      <span class="pill pill-safe">HARMLESS SIMULATION · ZERO REAL FILES TOUCHED</span>
+      <button type="button" id="bo-escape-btn" class="btn btn-secondary btn-sm">Exit Blackout (ESC) &rarr;</button>
+    </div>
+
+    <!-- Phase A: Sudden black screen + terminal lock sequence -->
+    <div id="bo-console-phase" class="bo-console">
+      <div class="bo-cursor-title">SYSTEM INTERRUPTED...</div>
+      <div id="bo-log" class="mono bo-log"></div>
+    </div>
+
+    <!-- Phase B: Red takeover + random rotating simulated deletion threats -->
+    <div id="bo-ransom-phase" class="bo-ransom hidden">
+      <div class="bo-lock-icon" aria-hidden="true">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h2 id="bo-title" class="bo-title">YOUR PRACTICE FILES HAVE BEEN LOCKED!</h2>
+      <p class="bo-sub">All 4 virtual documents are now <code>.locked</code>. Countdown to simulated data wipe:</p>
+
+      <div id="bo-timer" class="mono bo-timer">47:59:59</div>
+
+      <div id="bo-threat-box" class="bo-threat-box" aria-live="assertive">
+        <span class="bo-threat-tag">SIMULATED THREAT</span>
+        <span id="bo-threat-text">Scanning Documents/ for remaining backups...</span>
+      </div>
+
+      <div id="bo-threat-log" class="mono bo-threat-log"></div>
+
+      <div id="bo-fake-upload" class="bo-upload">
+        <div class="bo-upload-label">
+          <span>Simulated Data Leak Monitor (203.0.113.42 TEST-NET)</span>
+          <span id="bo-upload-pct">0%</span>
+        </div>
+        <div class="bo-upload-track"><div id="bo-upload-bar" class="bo-upload-bar"></div></div>
+      </div>
+
+      <div id="bo-pay-lesson" class="bo-pay-lesson hidden">
+        <strong>TRAPPED!</strong> In real life, paying criminals fails: fake attackers often demand a <em>second</em> payment, vanish without a key, or leave malware behind. Always isolate, report, and restore from clean 3-2-1 backups!
+      </div>
+
+      <div class="btn-row center">
+        <button type="button" id="bo-pay-trap-btn" class="btn btn-danger btn-lg">Pay 500 FAKE-COINS (See Why It Fails)</button>
+        <button type="button" id="bo-recover-btn" class="btn btn-success btn-lg">Never Pay — Recover Safely &rarr;</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
