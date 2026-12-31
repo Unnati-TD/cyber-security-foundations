@@ -12,3 +12,4 @@ window.__CYBERLAB_SIM__ = {
   version: "1.0.0"
 };
 EOF
+chmod 644 /usr/share/nginx/html/config.js

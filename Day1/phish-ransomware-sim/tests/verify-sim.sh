@@ -49,4 +49,10 @@ if grep -qE 'onclick=|onchange=|<script>[^<]' "$DIR/app/index.html"; then
 fi
 ok "index.html complies with strict CSP (no inline handlers/scripts)"
 
+# 6. Explicit world-readable permissions & real / healthcheck in Dockerfile
+grep -q 'chmod 644' "$DIR/Dockerfile"
+grep -q 'chmod 644 /usr/share/nginx/html/config.js' "$DIR/entrypoint.sh"
+grep -q 'http://127.0.0.1:8080/' "$DIR/Dockerfile"
+ok "Dockerfile and entrypoint enforce 0644/0755 permissions and probe /"
+
 printf "\n=== ALL %d CHECKS PASSED! ===\n\n" "$PASS"
