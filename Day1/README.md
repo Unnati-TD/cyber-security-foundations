@@ -54,7 +54,12 @@ For an interactive browser-based **Phishing &rarr; Ransomware &rarr; 3-2-1 Recov
 
 ```bash
 cd Day1/phish-ransomware-sim
-CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" docker compose up -d --build
+docker build -t cyber-foundations-phish-ransomware:local .
+docker run -d --name phish-ransomware-sim -p 8080:8080 \
+  -e CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" \
+  --restart unless-stopped \
+  cyber-foundations-phish-ransomware:local
+sleep 2 && curl -I http://localhost:8080
 ```
 
 Open **http://localhost:8080** — see [`Day1/phish-ransomware-sim/README.md`](phish-ransomware-sim/README.md).

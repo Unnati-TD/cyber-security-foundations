@@ -109,7 +109,12 @@ Want a visual browser demo of the full **Phishing Email &rarr; Fake `.pdf.exe` &
 
 ```bash
 cd Day1/phish-ransomware-sim
-CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" docker compose up -d --build
+docker build -t cyber-foundations-phish-ransomware:local .
+docker run -d --name phish-ransomware-sim -p 8080:8080 \
+  -e CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" \
+  --restart unless-stopped \
+  cyber-foundations-phish-ransomware:local
+sleep 2 && curl -I http://localhost:8080
 ```
 
 Open **http://localhost:8080** — see [`Day1/phish-ransomware-sim/README.md`](Day1/phish-ransomware-sim/README.md) (`nginx:alpine`, ~50 MB, 100% offline, harmless placeholders only).

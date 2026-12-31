@@ -18,10 +18,20 @@ The base Linux machine stays **100% shell-only** — only Docker runs this visua
 
 ```bash
 cd Day1/phish-ransomware-sim
+docker build -t cyber-foundations-phish-ransomware:local .
+docker run -d --name phish-ransomware-sim -p 8080:8080 \
+  -e CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" \
+  --restart unless-stopped \
+  cyber-foundations-phish-ransomware:local
+sleep 2 && curl -I http://localhost:8080
+```
 
-# Optional: pass your cyberlab learner seed for a unique FLAG{lab09-...}
+*(Recommended on Killercoda/Ubuntu — avoids the `KeyError: 'ContainerConfig'` recreate bug in legacy `docker-compose` 1.29.2. If re-running, remove the existing container first with `docker rm -f phish-ransomware-sim`.)*
+
+Or with Docker Compose v2:
+
+```bash
 export CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')"
-
 docker compose up -d --build
 ```
 
