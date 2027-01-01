@@ -88,5 +88,10 @@ document.getElementById("clearBtn").addEventListener("click", async () => {
   await pollRequests();
 });
 
+const portalLink = document.getElementById("portalLink");
+if (portalLink && window.location.hostname) {
+  portalLink.href = `http://${window.location.hostname}:8081`;
+}
+
 pollRequests();
 setInterval(pollRequests, 2000);

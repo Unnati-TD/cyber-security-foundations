@@ -132,6 +132,7 @@ cd Day2/network-lab
 bash start.sh
 ```
 
+- Student Check-In Portal: **http://localhost:8081** (share with students; Wireshark filter: `http && tcp.port == 8081`)
 - Request Inspector: **http://localhost:8082**
 - Wireshark GUI: **http://localhost:3000** (HTTPS: **https://localhost:3001**)
 - See [`Day2/network-lab/README.md`](Day2/network-lab/README.md)

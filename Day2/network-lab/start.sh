@@ -6,6 +6,7 @@ set -euo pipefail
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NET_NAME="htp-day2-net"
 DASH_PORT="${DASHBOARD_PORT:-8082}"
+PORTAL_PORT="${PORTAL_PORT:-8081}"
 WS_HTTP="${WIRESHARK_HTTP_PORT:-3000}"
 WS_HTTPS="${WIRESHARK_HTTPS_PORT:-3001}"
 
@@ -23,6 +24,7 @@ echo "==> Starting day2-target (publishes dashboard + Wireshark GUI ports)..."
 docker run -d \
   --name day2-target \
   --network "$NET_NAME" \
+  -p "${PORTAL_PORT}:8081" \
   -p "${DASH_PORT}:8082" \
   -p "${WS_HTTP}:3000" \
   -p "${WS_HTTPS}:3001" \
@@ -61,9 +63,13 @@ cat << EOF
 
 Day 2 Network Lab is running!
 
+  Student Portal App (HTTP)   : http://localhost:${PORTAL_PORT}  (share with students!)
   Request Inspector Dashboard : http://localhost:${DASH_PORT}
   Wireshark GUI (HTTP)        : http://localhost:${WS_HTTP}
   Wireshark GUI (HTTPS)       : https://localhost:${WS_HTTPS} (self-signed cert)
+
+Wireshark filter for ONLY student app traffic (no dashboard polling noise):
+  http && tcp.port == 8081
 
 Quick commands to generate traffic visible on eth0 in Wireshark:
   docker exec -it day2-nmap nmap -p 8080,8082,8090,9999 -sV day2-target

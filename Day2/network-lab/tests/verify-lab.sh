@@ -49,7 +49,7 @@ trap cleanup EXIT
 PORTS="$(python3 -c '
 import socket
 socks = []
-for _ in range(3):
+for _ in range(4):
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     socks.append(s)
@@ -57,9 +57,9 @@ print(" ".join(str(s.getsockname()[1]) for s in socks))
 for s in socks:
     s.close()
 ')"
-read -r DPORT APORT BPORT <<< "$PORTS"
+read -r DPORT PPORT APORT BPORT <<< "$PORTS"
 
-BIND_HOST="127.0.0.1" DASHBOARD_PORT="$DPORT" ALT_HTTP_PORT="$APORT" BANNER_PORT="$BPORT" \
+BIND_HOST="127.0.0.1" DASHBOARD_PORT="$DPORT" PORTAL_PORT="$PPORT" ALT_HTTP_PORT="$APORT" BANNER_PORT="$BPORT" \
   python3 "$LAB_DIR/target/server.py" >"$TMP_OUT" 2>&1 &
 SERVER_PID=$!
 
@@ -90,6 +90,32 @@ else
   pass "static JS uses safe DOM textContent (no innerHTML)"
 fi
 
+# Verify Student Portal app (:8081) — GET, Search, Login Cookie, Message Wall & XSS escaping
+PORTAL_HOME="$(curl -fsS "http://127.0.0.1:${PPORT}/")"
+printf "%s" "$PORTAL_HOME" | grep -q "Classroom Check-In" \
+  && pass "student portal homepage renders on dedicated port" \
+  || fail "student portal homepage failed"
+
+PORTAL_SEARCH="$(curl -fsS "http://127.0.0.1:${PPORT}/search?q=Pune")"
+printf "%s" "$PORTAL_SEARCH" | grep -q "Aarav (Demo)" \
+  && pass "student portal GET /search?q= works" \
+  || fail "student portal search failed"
+
+COOKIE_HDR="$(curl -sSD - -o /dev/null -X POST -d "username=alex-demo&demo_passcode=fake-123" "http://127.0.0.1:${PPORT}/login")"
+printf "%s" "$COOKIE_HDR" | grep -qi "Set-Cookie: htp_session=demo-" \
+  && pass "student portal POST /login sets demo session cookie" \
+  || fail "student portal login cookie missing"
+
+curl -sS -L -X POST --data-urlencode "author=<b>alex</b>" --data-urlencode "message=<script>alert(1)</script>" "http://127.0.0.1:${PPORT}/messages" >/dev/null
+WALL="$(curl -fsS "http://127.0.0.1:${PPORT}/")"
+if printf "%s" "$WALL" | grep -q "<script>alert(1)</script>"; then
+  fail "student portal failed to HTML-escape message body"
+else
+  printf "%s" "$WALL" | grep -q "&lt;script&gt;alert(1)&lt;/script&gt;" \
+    && pass "student portal POST /messages records & HTML-escapes entries safely" \
+    || fail "student portal message missing from wall"
+fi
+
 # Verify alt HTTP port and TCP banner socket
 ALT="$(curl -fsS "http://127.0.0.1:${APORT}/")"
 printf "%s" "$ALT" | grep -q "day2-alt-http" \
@@ -111,9 +137,10 @@ printf "%s" "$FEED" | grep -q "tcp-banner" \
 grep -q 'network_mode: "service:day2-target"' "$LAB_DIR/docker-compose.yml" \
   && grep -q 'NET_ADMIN' "$LAB_DIR/docker-compose.yml" \
   && grep -q 'NET_RAW' "$LAB_DIR/docker-compose.yml" \
+  && grep -q 'PORTAL_PORT:-8081}:8081' "$LAB_DIR/docker-compose.yml" \
   && grep -q 'lscr.io/linuxserver/wireshark:latest' "$LAB_DIR/docker-compose.yml" \
-  && pass "docker-compose.yml configures shared eth0 Wireshark capture and NET_ADMIN/NET_RAW" \
-  || fail "docker-compose.yml missing required Wireshark config"
+  && pass "docker-compose.yml configures portal 8081, shared eth0 Wireshark capture and NET_ADMIN/NET_RAW" \
+  || fail "docker-compose.yml missing required Wireshark/portal config"
 
 # 6. Logo assets copied
 test -f "$LAB_DIR/target/static/assets/hack-to-protect.png" \

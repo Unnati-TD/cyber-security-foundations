@@ -16,7 +16,7 @@ A three-container Docker lab on an isolated bridge network (`htp-day2-net`) for 
 
 | Container | Role | Ports |
 | :--- | :--- | :--- |
-| **`day2-target`** | Request Inspector dashboard (`/`, `/api/echo`, `/api/requests`, `/healthz`), secondary HTTP service, and raw TCP banner socket | `8082` (dashboard), `8080` (alt HTTP), `8090` (TCP banner) |
+| **`day2-target`** | **Student Check-In Portal** (demo login, search & message wall over HTTP), Request Inspector dashboard (`/`, `/api/echo`, `/api/requests`, `/healthz`), secondary HTTP service, and raw TCP banner socket | `8081` (student portal), `8082` (dashboard), `8080` (alt HTTP), `8090` (TCP banner) |
 | **`day2-wireshark`** | Browser-accessible Wireshark GUI (`lscr.io/linuxserver/wireshark`) sharing `day2-target`'s network interface (`eth0`) | `3000` (HTTP), `3001` (HTTPS, self-signed) |
 | **`day2-nmap`** | Isolated Alpine toolbox with `nmap`, `nmap-scripts`, `curl`, `dig`, and `nc` | Internal to `htp-day2-net` |
 
@@ -39,23 +39,29 @@ docker compose up -d --build
 To override published ports:
 
 ```bash
-DASHBOARD_PORT=8083 WIRESHARK_HTTP_PORT=3002 WIRESHARK_HTTPS_PORT=3003 bash start.sh
+PORTAL_PORT=8085 DASHBOARD_PORT=8083 WIRESHARK_HTTP_PORT=3002 WIRESHARK_HTTPS_PORT=3003 bash start.sh
 ```
 
 ## Live Demo Walkthrough
 
-1. Open the **Request Inspector Dashboard**: **http://localhost:8082**
-2. Open **Wireshark GUI**: **http://localhost:3000** (or **https://localhost:3001** — accept the self-signed certificate).
-3. In Wireshark, double-click **`eth0`** to start capturing live packets.
-4. Paste this display filter into Wireshark's filter bar and press Enter:
+1. Open the **Student Check-In Portal** (share this URL with students on the classroom LAN or forwarded Killercoda port): **http://localhost:8081**
+   - Students try **Demo Sign In** (`POST /login` with a **fake** demo nickname/passcode), **Search** (`GET /search?q=...`), and **Classroom Check-In Wall** (`POST /messages`).
+2. Open the **Request Inspector Dashboard**: **http://localhost:8082**
+3. Open **Wireshark GUI**: **http://localhost:3000** (or **https://localhost:3001** — accept the self-signed certificate).
+4. In Wireshark, double-click **`eth0`** to start capturing live packets.
+5. Paste this clean display filter to show **only student connections** (zero dashboard polling noise):
    ```text
-   http || tcp.port == 8080 || tcp.port == 8082 || tcp.port == 8090
+   http && tcp.port == 8081
    ```
-5. Click the buttons on the Request Inspector dashboard (`GET /api/echo`, `GET /status-check`, `POST /api/echo`) — watch the live TCP 3-way handshake (`SYN`, `SYN-ACK`, `ACK`), HTTP request, JSON response, and live request feed update together.
-6. Run live commands from the `day2-nmap` container against `day2-target`:
+   Or watch every lab port together:
+   ```text
+   http || tcp.port == 8080 || tcp.port == 8081 || tcp.port == 8082 || tcp.port == 8090
+   ```
+6. As students sign in, search, or post messages on **`:8081`**, right-click any `POST /login` or `POST /messages` packet in Wireshark -> **Follow -> HTTP Stream** to show the class how plain HTTP sends form fields, cookies (`htp_session`), and search queries in cleartext!
+7. Click the buttons on the Request Inspector dashboard (`GET /api/echo`, `GET /status-check`, `POST /api/echo`) or run live commands from the `day2-nmap` container against `day2-target`:
    ```bash
    # Scan open and closed ports with version detection
-   docker exec -it day2-nmap nmap -p 8080,8082,8090,9999 -sV day2-target
+   docker exec -it day2-nmap nmap -p 8080,8081,8082,8090,9999 -sV day2-target
 
    # Send a verbose HTTP request with headers
    docker exec -it day2-nmap curl -v "http://day2-target:8082/api/echo?from=nmap-box"
@@ -69,7 +75,7 @@ DASHBOARD_PORT=8083 WIRESHARK_HTTP_PORT=3002 WIRESHARK_HTTPS_PORT=3003 bash star
    # Grab the raw TCP banner on port 8090
    docker exec -it day2-nmap nc day2-target 8090
    ```
-7. Inspect any HTTP packet in Wireshark -> right-click -> **Follow -> HTTP Stream** (or **TCP Stream**) to see the full request and response exchange.
+8. Remind students why **HTTPS / TLS** encrypts those exact form fields, cookies, and messages in real-world web apps.
 
 ## Stop & Clean Up
 

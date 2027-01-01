@@ -175,6 +175,8 @@ h2 {
 .btn:hover { opacity: 0.9; }
 .btn.primary { background: var(--blue); color: #ffffff; }
 .btn.secondary { background: #f8fafc; color: var(--ink); border-color: var(--border); }
+.portal-link-wrap { margin-top: 12px !important; }
+a.btn { display: inline-block; text-decoration: none; }
 
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

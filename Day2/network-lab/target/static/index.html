@@ -28,19 +28,20 @@
   <main class="container">
     <section class="grid-3">
       <article class="card">
+        <span class="badge blue">Port 8081 · Share With Students</span>
+        <h2>Student Check-In Portal</h2>
+        <p>Demo Login, Search &amp; Message Wall over plain HTTP. Filter in Wireshark with <code>http &amp;&amp; tcp.port == 8081</code>.</p>
+        <p class="portal-link-wrap"><a id="portalLink" class="btn primary" href="http://localhost:8081" target="_blank" rel="noopener noreferrer">Open Student Portal</a></p>
+      </article>
+      <article class="card">
         <span class="badge blue">Port 8082</span>
         <h2>Web &amp; Request Echo</h2>
         <p>Primary HTTP dashboard and live JSON echo endpoint (<code>/api/echo</code>).</p>
       </article>
       <article class="card">
-        <span class="badge green">Port 8080</span>
-        <h2>Secondary HTTP Service</h2>
-        <p>Dedicated HTTP service inside the Docker bridge for <code>nmap</code> and <code>curl</code> discovery.</p>
-      </article>
-      <article class="card">
-        <span class="badge amber">Port 8090</span>
-        <h2>TCP Banner Socket</h2>
-        <p>Minimal TCP service returning a service banner so students observe raw handshakes.</p>
+        <span class="badge green">Port 8080 &amp; 8090</span>
+        <h2>Alt HTTP &amp; TCP Banner</h2>
+        <p>Secondary HTTP port (<code>8080</code>) and raw TCP banner socket (<code>8090</code>) for <code>nmap</code> discovery.</p>
       </article>
     </section>
 
@@ -86,8 +87,12 @@
           <code>docker exec -it day2-nmap nc day2-target 8090</code>
         </div>
         <div class="cmd-item">
-          <span class="cmd-label">Wireshark display filter</span>
-          <code>http || tcp.port == 8080 || tcp.port == 8082 || tcp.port == 8090</code>
+          <span class="cmd-label">Wireshark filter — ONLY student portal connections (clean!)</span>
+          <code>http &amp;&amp; tcp.port == 8081</code>
+        </div>
+        <div class="cmd-item">
+          <span class="cmd-label">Wireshark filter — all lab ports</span>
+          <code>http || tcp.port == 8080 || tcp.port == 8081 || tcp.port == 8082 || tcp.port == 8090</code>
         </div>
       </div>
     </section>
