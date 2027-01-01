@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 2 — Live Wireshark &amp; Nmap Network Lab | Hack to Protect</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <img src="/assets/hack-to-protect.png" alt="Hack to Protect" class="logo-main" />
+      <div class="partner-logos">
+        <img src="/assets/indian-opensource-community.png" alt="Indian Open Source Community" class="logo-partner" />
+        <img src="/assets/unnati.png" alt="Unnati Development and Training Centre Pvt. Ltd." class="logo-partner" />
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">DAY 2 · NETWORKS, PACKETS &amp; SCANNING</p>
+        <h1>Live Request Inspector &amp; Wireshark Lab</h1>
+        <p class="subtitle">Send real HTTP and TCP requests across the isolated Docker bridge and watch every packet arrive in Wireshark on <code>eth0</code>.</p>
+      </div>
+      <div class="status-pill" id="liveStatus">Live · Polling</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-3">
+      <article class="card">
+        <span class="badge blue">Port 8082</span>
+        <h2>Web &amp; Request Echo</h2>
+        <p>Primary HTTP dashboard and live JSON echo endpoint (<code>/api/echo</code>).</p>
+      </article>
+      <article class="card">
+        <span class="badge green">Port 8080</span>
+        <h2>Secondary HTTP Service</h2>
+        <p>Dedicated HTTP service inside the Docker bridge for <code>nmap</code> and <code>curl</code> discovery.</p>
+      </article>
+      <article class="card">
+        <span class="badge amber">Port 8090</span>
+        <h2>TCP Banner Socket</h2>
+        <p>Minimal TCP service returning a service banner so students observe raw handshakes.</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>1. Send Live Requests (Watch Them in Wireshark)</h2>
+          <p class="muted">Click any button to trigger a real HTTP call, or open Wireshark GUI at <code>http://localhost:3000</code> (HTTPS: <code>3001</code>) and capture on <code>eth0</code>.</p>
+        </div>
+        <button id="clearBtn" class="btn secondary" type="button">Clear Log</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" data-action="echo-get" type="button">GET /api/echo?from=browser</button>
+        <button class="btn primary" data-action="echo-status" type="button">GET /status-check</button>
+        <button class="btn primary" data-action="echo-post" type="button">POST /api/echo (JSON)</button>
+        <button class="btn secondary" id="refreshBtn" type="button">Refresh Now</button>
+      </div>
+      <pre id="lastResponse" class="code-box">Click a button above or run curl/nmap from the day2-nmap container to inspect the response.</pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Copy-Paste Lab Commands (From Terminal)</h2>
+      <p class="muted">Run these against the isolated <code>day2-target</code> container inside <code>htp-day2-net</code>:</p>
+      <div class="cmd-list">
+        <div class="cmd-item">
+          <span class="cmd-label">Nmap version &amp; port scan</span>
+          <code>docker exec -it day2-nmap nmap -p 8080,8082,8090,9999 -sV day2-target</code>
+        </div>
+        <div class="cmd-item">
+          <span class="cmd-label">Verbose HTTP request</span>
+          <code>docker exec -it day2-nmap curl -v "http://day2-target:8082/api/echo?from=nmap-box"</code>
+        </div>
+        <div class="cmd-item">
+          <span class="cmd-label">DNS lookup inside Docker</span>
+          <code>docker exec -it day2-nmap dig +short day2-target</code>
+        </div>
+        <div class="cmd-item">
+          <span class="cmd-label">Secondary HTTP port</span>
+          <code>docker exec -it day2-nmap curl -s http://day2-target:8080/</code>
+        </div>
+        <div class="cmd-item">
+          <span class="cmd-label">Raw TCP banner grab</span>
+          <code>docker exec -it day2-nmap nc day2-target 8090</code>
+        </div>
+        <div class="cmd-item">
+          <span class="cmd-label">Wireshark display filter</span>
+          <code>http || tcp.port == 8080 || tcp.port == 8082 || tcp.port == 8090</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>3. Incoming Request Feed</h2>
+          <p class="muted">Live traffic received by <code>day2-target</code> (latest 40 entries, auto-refreshes every 2 seconds).</p>
+        </div>
+        <span class="counter" id="reqCount">0 requests</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>Service</th>
+              <th>Method</th>
+              <th>Path / Event</th>
+              <th>Client</th>
+              <th>User-Agent / Proto</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="requestBody">
+            <tr>
+              <td colspan="8" class="empty">Waiting for incoming requests...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Hack to Protect: Free Ethical Hacking Bootcamp · Organised by Indian Open Source Community · Sponsored by Unnati Development and Training Centre Pvt. Ltd.
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -123,6 +123,21 @@ cyberlab submit 'FLAG{...}'  # claim XP & unlock badges / certificate!
 
 ---
 
+## Day 2 Docker Lab — Live Wireshark GUI & Nmap
+
+Launch **Wireshark GUI**, an **Nmap toolbox**, and a **Live Request Inspector** on an isolated Docker bridge (`htp-day2-net`) to watch live TCP handshakes, DNS lookups, HTTP requests, and Nmap scans arrive on `eth0`:
+
+```bash
+cd Day2/network-lab
+bash start.sh
+```
+
+- Request Inspector: **http://localhost:8082**
+- Wireshark GUI: **http://localhost:3000** (HTTPS: **https://localhost:3001**)
+- See [`Day2/network-lab/README.md`](Day2/network-lab/README.md)
+
+---
+
 ## Standalone Docker GUI Simulation (Phishing &rarr; Ransomware)
 
 Want a visual browser demo of the full **Phishing Email &rarr; Fake `.pdf.exe` &rarr; Simulated Ransomware &rarr; 3-2-1 Backup Recovery** attack chain without putting any GUI on the base Linux machine?

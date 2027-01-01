@@ -1,0 +1,47 @@
+services:
+  day2-target:
+    build: ./target
+    image: htp-day2-target:local
+    container_name: day2-target
+    restart: unless-stopped
+    ports:
+      - "${DASHBOARD_PORT:-8082}:8082"
+      - "${WIRESHARK_HTTP_PORT:-3000}:3000"
+      - "${WIRESHARK_HTTPS_PORT:-3001}:3001"
+    networks:
+      - htp-day2-net
+
+  day2-wireshark:
+    image: lscr.io/linuxserver/wireshark:latest
+    container_name: day2-wireshark
+    network_mode: "service:day2-target"
+    depends_on:
+      - day2-target
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      # Optional auth for shared environments:
+      # - CUSTOM_USER=${WIRESHARK_USER:-}
+      # - PASSWORD=${WIRESHARK_PASS:-}
+    restart: unless-stopped
+
+  day2-nmap:
+    build: ./nmap-box
+    image: htp-day2-nmap:local
+    container_name: day2-nmap
+    depends_on:
+      - day2-target
+    restart: unless-stopped
+    networks:
+      - htp-day2-net
+
+networks:
+  htp-day2-net:
+    name: htp-day2-net
+    driver: bridge

@@ -31,3 +31,6 @@ jobs:
 
       - name: Verify standalone Phishing -> Ransomware Docker GUI simulation
         run: bash Day1/phish-ransomware-sim/tests/verify-sim.sh
+
+      - name: Verify Day 2 Live Wireshark & Nmap Network Lab
+        run: bash Day2/network-lab/tests/verify-lab.sh

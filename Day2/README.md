@@ -17,6 +17,19 @@ cyberlab answer d2
 cyberlab verify d2
 ```
 
+## Live Wireshark & Nmap Docker Lab
+
+Run a real three-container Docker setup (`day2-target`, browser **Wireshark GUI**, and `day2-nmap` toolbox) on an isolated bridge network to watch TCP handshakes, HTTP requests, DNS queries, and Nmap scans live on `eth0`:
+
+```bash
+cd Day2/network-lab
+bash start.sh
+```
+
+- Request Inspector Dashboard: **http://localhost:8082**
+- Wireshark GUI: **http://localhost:3000** (HTTPS: **https://localhost:3001**)
+- Full walkthrough: [`Day2/network-lab/README.md`](network-lab/README.md)
+
 ## Documentation
 - [Student Guide](docs/student-guide.md)
 - [Trainer Notes (High-Level)](docs/instructor-guide/trainer-notes.md)
