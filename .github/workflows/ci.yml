@@ -15,16 +15,19 @@ jobs:
 
       - name: Check syntax with bash -n
         run: |
-          bash -n install.sh scripts/cyberlab Day1/lib/common.sh Day1/tests/run-all.sh Day1/challenges/*/challenge.sh
+          bash -n install.sh scripts/cyberlab Day1/lib/common.sh bootcamp/lib/bootcamp-common.sh Day1/tests/run-all.sh tests/test-bootcamp.sh Day*/challenges/*/challenge.sh
 
       - name: Run shellcheck (non-blocking warnings ok)
         run: |
           if command -v shellcheck >/dev/null 2>&1; then
-            shellcheck -x -S error install.sh scripts/cyberlab Day1/lib/common.sh Day1/challenges/*/challenge.sh Day1/tests/run-all.sh
+            shellcheck -x -S error install.sh scripts/cyberlab Day1/lib/common.sh bootcamp/lib/bootcamp-common.sh Day1/tests/run-all.sh tests/test-bootcamp.sh Day*/challenges/*/challenge.sh
           fi
 
-      - name: Run full end-to-end CTF test suite
+      - name: Run Day 1 end-to-end CTF test suite
         run: bash Day1/tests/run-all.sh
+
+      - name: Run Days 2-7 Hack to Protect Bootcamp test suite
+        run: bash tests/test-bootcamp.sh
 
       - name: Verify standalone Phishing -> Ransomware Docker GUI simulation
         run: bash Day1/phish-ransomware-sim/tests/verify-sim.sh

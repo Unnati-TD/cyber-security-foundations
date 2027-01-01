@@ -2,11 +2,15 @@
 
 <img src="assets/logos/hack-to-protect.png" alt="Hack to Protect — Free Ethical Hacking Bootcamp" width="340" />
 
-# 🛡️ Cyber Security Foundations — Shell-Only CTF
+# 🛡️ Hack to Protect — Free Ethical Hacking Bootcamp (Days 1–7)
 
 ### **Learn Cybersecurity by Doing. Pure Terminal. Zero GUI.**
 
-A lightweight, **100% pure-Bash** Capture The Flag (CTF) training platform built for Killercoda, Ubuntu, Debian, and any classroom Linux machine. **No Node.js. No Python. No Docker. No Browser needed.**
+A free 4-hour live beginner bootcamp with **7 hands-on shell-only modules**, **safe offline simulations**, and a **5-flag beginner CTF**. Built for Killercoda, Ubuntu, Debian, and any classroom Linux machine — **zero Node.js, Python, or Docker required for the core labs.**
+
+- **Organised by:** Indian Open Source Community
+- **Sponsored by:** Unnati Development and Training Centre Pvt. Ltd.
+- **Bootcamp Kit:** [`bootcamp/README.md`](bootcamp/README.md) · [Trainer Checklist](bootcamp/trainer-checklist.md) · [Linux Cheat Sheet](bootcamp/linux-cheatsheet.md) · [Personal Security Checklist](bootcamp/personal-security-checklist.md) · [Promo & Forms](bootcamp/promo-and-forms.md)
 
 <br />
 
@@ -50,11 +54,27 @@ sudo bash install.sh                  # installs 'cyberlab' to /usr/local/bin/cy
 Now from **ANY directory**, students just type:
 
 ```bash
-cyberlab                 # scoreboard & progress
-cyberlab start 1         # launch Lab 01 inside ~/cyber-ctf/lab-01
+cyberlab days            # view all 7 bootcamp modules & completion status
+cyberlab                 # Day 1 scoreboard & XP progress
+cyberlab start 1         # launch Day 1 Lab 01 inside ~/cyber-ctf/lab-01
+cyberlab start d2        # launch Day 2 (or d3, d4, d5, d6, d7)
 cyberlab verify 1        # check your fix & print your unique FLAG{...}
-cyberlab submit 'FLAG{...}'  # claim 100 XP & unlock badges!
+cyberlab submit 'FLAG{...}'  # claim XP & unlock badges / certificate!
 ```
+
+---
+
+## All 7 Bootcamp Days
+
+| Day | Module | Key Skills | Lab Command | Docs |
+| :---: | :--- | :--- | :--- | :--- |
+| **Day 1** | Cyber Security Foundations | CIA triad, risk, malware, phishing, ransomware, Boss CTF | `cyberlab start 1`..`8`, `boss` | [`Day1/`](Day1/README.md) |
+| **Day 2** | Linux for Security | `ls`, `cd`, `chmod`, `ps` snapshot, `grep`, dotfiles | `cyberlab start d2` | [`Day2/`](Day2/README.md) |
+| **Day 3** | Networks and Scanning | IPs, ports, DNS, firewalls, offline Nmap/traffic reading | `cyberlab start d3` | [`Day3/`](Day3/README.md) |
+| **Day 4** | Web Attacks and Defences | OWASP Top 10 themes, SQLi/XSS defenses, password & MFA policy | `cyberlab start d4` | [`Day4/`](Day4/README.md) |
+| **Day 5** | Detect and Respond | SOC role, 5 IR phases, Linux `auth.log` failed-login triage | `cyberlab start d5` | [`Day5/`](Day5/README.md) |
+| **Day 6** | Cloud Security: CNAPP vs CSPM | Shared responsibility, CSPM vs CNAPP sorting, cloud config fix | `cyberlab start d6` | [`Day6/`](Day6/README.md) |
+| **Day 7** | CTF Challenge, Careers & Q&A | 5-flag CTF (Phishing, Linux, Net, Logs, Cloud), cert, 90-day plan | `cyberlab start d7` | [`Day7/`](Day7/README.md) |
 
 ---
 
@@ -124,7 +144,9 @@ Open **http://localhost:8080** — see [`Day1/phish-ransomware-sim/README.md`](D
 ## Run Automated Tests
 
 ```bash
-bash Day1/tests/run-all.sh
+bash Day1/tests/run-all.sh          # Day 1 (8 labs + Boss)
+bash tests/test-bootcamp.sh         # Days 2-7 + 5-flag CTF + certificate
+bash Day1/phish-ransomware-sim/tests/verify-sim.sh
 ```
 
 > Previous Next.js web version remains preserved in git history (`commit 1ffd075`).

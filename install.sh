@@ -14,5 +14,5 @@ if [[ ! -f "$TOOL_SRC" ]]; then
 fi
 
 chmod +x "$TOOL_SRC"
-chmod +x "$SCRIPT_DIR"/Day1/lib/*.sh "$SCRIPT_DIR"/Day1/challenges/*/challenge.sh 2>/dev/null || true
+chmod +x "$SCRIPT_DIR"/Day1/lib/*.sh "$SCRIPT_DIR"/bootcamp/lib/*.sh "$SCRIPT_DIR"/Day*/challenges/*/challenge.sh 2>/dev/null || true
 CYBERLAB_REPO_ROOT="$SCRIPT_DIR" exec bash "$TOOL_SRC" install-tool "$@"

@@ -1,0 +1,21 @@
+========================================================================
+                       CERTIFICATE OF PARTICIPATION
+              Hack to Protect: Free Ethical Hacking Bootcamp
+========================================================================
+
+       Organised by : Indian Open Source Community
+       Sponsored by : Unnati Development and Training Centre Pvt. Ltd.
+
+       This certifies that:
+
+                          [Participant Name]
+
+       successfully completed the hands-on beginner CTF challenge
+       (all 5 flags verified) during the Hack to Protect live bootcamp.
+
+       Completion Date : [YYYY-MM-DD]
+       Completion ID   : [HTP-YYYY-XXXX-XXXX]
+
+       NOTE: This locally generated certificate records bootcamp
+       participation and is not an accredited professional certification.
+========================================================================
