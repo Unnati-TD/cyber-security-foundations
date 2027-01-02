@@ -16,8 +16,18 @@ The base Linux machine stays **100% shell-only** — only Docker runs this visua
 
 ## Quick Start (Killercoda or Local Docker)
 
+If you have not cloned the repository or installed `cyberlab` yet:
+
 ```bash
-cd Day1/phish-ransomware-sim
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+```
+
+Then move into this folder and start the container:
+
+```bash
+cd ~/cyber-security-foundations/Day1/phish-ransomware-sim   # adjust path if cloned elsewhere
 docker build -t cyber-foundations-phish-ransomware:local .
 docker run -d --name phish-ransomware-sim -p 8080:8080 \
   -e CYBERLAB_SEED="$(cat ~/.cyberlab/seed 2>/dev/null || echo '')" \

@@ -10,7 +10,19 @@ Part of **Hack to Protect: Free Ethical Hacking Bootcamp** (Indian Open Source C
 
 ## Quick Start
 
+If you have not cloned the repository or installed `cyberlab` yet:
+
 ```bash
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+cd Day6
+```
+
+Already installed? Move into this day's folder (optional) and start the lab:
+
+```bash
+cd ~/cyber-security-foundations/Day6   # adjust path if cloned elsewhere
 cyberlab start d6
 cd ~/cyber-ctf/day6
 cyberlab hint d6

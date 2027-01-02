@@ -14,11 +14,19 @@ Pure-Bash, terminal-first CTF covering the **CIA Triad**, **Threats & Risks**, *
 
 ## Quick Start
 
-```bash
-# From repo root:
-sudo bash install.sh
+If you have not cloned the repository or installed `cyberlab` yet:
 
-# Then from anywhere:
+```bash
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+cd Day1
+```
+
+Already cloned? Just move into this day's folder and launch Lab 01:
+
+```bash
+cd ~/cyber-security-foundations/Day1   # adjust path if cloned elsewhere
 cyberlab check
 cyberlab start 1
 ```

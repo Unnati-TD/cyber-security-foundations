@@ -13,7 +13,19 @@ This module contains **zero live exploit payloads** and touches no web targets. 
 
 ## Quick Start
 
+If you have not cloned the repository or installed `cyberlab` yet:
+
 ```bash
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+cd Day4
+```
+
+Already installed? Move into this day's folder (optional) and start the lab:
+
+```bash
+cd ~/cyber-security-foundations/Day4   # adjust path if cloned elsewhere
 cyberlab start d4
 cd ~/cyber-ctf/day4
 cyberlab hint d4

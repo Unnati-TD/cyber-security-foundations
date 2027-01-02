@@ -19,7 +19,19 @@ A **CTF** is a legal, safe security puzzle game where you investigate provided f
 
 ## Quick Start
 
+If you have not cloned the repository or installed `cyberlab` yet:
+
 ```bash
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+cd Day7
+```
+
+Already installed? Move into this day's folder (optional) and start the CTF:
+
+```bash
+cd ~/cyber-security-foundations/Day7   # adjust path if cloned elsewhere
 cyberlab start d7
 cd ~/cyber-ctf/day7
 cyberlab hint d7

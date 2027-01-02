@@ -22,8 +22,18 @@ A three-container Docker lab on an isolated bridge network (`htp-day2-net`) for 
 
 ## Quick Start (Recommended on Killercoda & Ubuntu)
 
+If you have not cloned the repository or installed `cyberlab` yet:
+
 ```bash
-cd Day2/network-lab
+git clone https://github.com/Unnati-TD/cyber-security-foundations.git
+cd cyber-security-foundations
+sudo bash install.sh
+```
+
+Then move into this folder and start the lab:
+
+```bash
+cd ~/cyber-security-foundations/Day2/network-lab   # adjust path if cloned elsewhere
 bash start.sh
 ```
 
